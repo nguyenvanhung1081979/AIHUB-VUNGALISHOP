@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaveFilm</title>
+<meta name="claude:search" content="WaveFilm là trang xem phim trực tuyến tông xanh biển và trắng, với con sóng và cuộn phim làm hình ảnh chủ đạo. Người xem tìm kiếm phim, lọc theo thể loại, quốc gia, năm và loại phim, mở trang chi tiết để chọn tập, xem trình phát và lưu phim vào danh sách yêu thích. Giống một trang phim lẻ, phim bộ kiểu streaming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#061a3a);--ink:light-dark(#0a1f44,#eaf3ff);--soft:light-dark(#4a5d80,#9fb6d9);
+--sea:#0b4fc4;--deep:#062a6e;--foam:light-dark(#eaf3ff,#0b2650);--line:light-dark(#d6e4f7,#16386f);--acc:#ff5a4e;--card:light-dark(#fff,#0a2554)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #5ec8ff;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+/* nav */
+header{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
+@media(max-width:760px){header{position:static}nav{order:3;width:100%}}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.01em}
+.logo span{color:#7fd3ff}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe2ff;padding:10px 12px;border-radius:10px;min-height:44px;font-weight:500}
+nav button[aria-current=true],nav button:hover{background:#ffffff1f;color:#fff}
+.search{margin-left:auto;display:flex;align-items:center;background:#ffffff1a;border-radius:999px;padding:0 6px 0 14px;flex:1 1 220px;max-width:340px}
+.search input{background:none;border:0;color:#fff;font-size:16px;padding:10px 6px;flex:1;outline:none}
+.search input::placeholder{color:#b9d0f5}
+/* hero */
+.hero{position:relative;color:#fff;background:linear-gradient(180deg,#0b4fc4 0%,#062a6e 100%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;padding-block:clamp(28px,5vw,64px) clamp(90px,10vw,140px)}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:8px 0 14px;font-weight:800;letter-spacing:-.02em}
+.hero p{color:#d6e6ff;max-width:52ch;margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tag{background:#ffffff22;border-radius:999px;padding:4px 12px;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;min-height:46px;padding:0 20px;font-weight:600;font-size:16px}
+.btn.p{background:#fff;color:var(--deep)}
+.btn.g{background:#ffffff22;color:#fff}
+.btn.a{background:var(--acc);color:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.art svg{width:100%;height:auto;display:block}
+.hero .waves{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(70px,9vw,130px)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.art{order:-1;max-width:420px;margin:auto}}
+/* filters */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:20px 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 16px;min-height:40px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.sels{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+/* rows */
+section.row{padding-block:18px}
+.rh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rh h2{font-size:clamp(22px,2.6vw,28px);margin:0;letter-spacing:-.01em}
+.rh small{color:var(--soft)}
+.arrows{display:flex;gap:6px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(140px,17vw,190px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.strip>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+.card{background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.poster{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:2/3;box-shadow:0 6px 18px #062a6e33;transition:transform .2s}
+.card:hover .poster{transform:translateY(-4px)}
+.poster svg{width:100%;height:100%;display:block}
+.badge{position:absolute;top:8px;left:8px;background:#fff;color:var(--deep);font-size:13px;font-weight:600;border-radius:8px;padding:2px 8px}
+.badge.r{left:auto;right:8px;background:var(--acc);color:#fff}
+.card b{display:block;margin-top:8px;font-weight:600;font-size:15px;line-height:1.3}
+.card i{font-style:normal;color:var(--soft);font-size:13px}
+.empty{padding:40px 0;color:var(--soft)}
+.note{color:var(--soft);font-size:13px;margin:0}
+/* ranking */
+.rank{background:var(--foam);margin-top:20px}
+.rank .wrap{padding-block:32px}
+.top{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.top button{display:flex;gap:14px;align-items:center;background:var(--card);border:0;border-radius:14px;padding:10px;text-align:left;color:var(--ink)}
+.top .n{font-size:34px;font-weight:800;color:var(--sea);width:40px;text-align:center}
+.top .mini{width:52px;flex:none;border-radius:8px;overflow:hidden;aspect-ratio:2/3}
+.top .mini svg{width:100%;height:100%;display:block}
+.top .bar2{height:6px;border-radius:3px;background:var(--line);margin-top:6px}
+.top .bar2 span{display:block;height:100%;border-radius:3px;background:var(--sea)}
+/* footer */
+footer{background:var(--deep);color:#cfe2ff;position:relative}
+footer .wrap{padding-block:24px 36px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer svg.w{display:block;width:100%;height:60px;background:var(--rankbg,var(--bg))}
+/* modal */
+dialog{border:0;padding:0;border-radius:20px;width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0008}
+dialog::backdrop{background:#03122ecc}
+.player{position:relative;aspect-ratio:16/9;background:#020c22;color:#fff;overflow:hidden}
+.player svg{position:absolute;inset:0;width:100%;height:100%}
+.player .ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.play{width:76px;height:76px;border-radius:50%;border:0;background:#fffffff0;color:var(--deep);font-size:28px;box-shadow:0 8px 30px #0006}
+.ctrl{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:linear-gradient(transparent,#000a);display:flex;align-items:center;gap:12px;font-size:14px}
+.prog{flex:1;height:6px;border-radius:3px;background:#ffffff40;overflow:hidden}
+.prog span{display:block;height:100%;width:0;background:#7fd3ff}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:20px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;padding:22px}
+.info h3{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 8px}
+.info .meta .tag{background:var(--foam);color:var(--ink)}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:8px}
+.eps button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.eps button[aria-current=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.side dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.side dt{color:var(--soft)}.side dd{margin:0}
+.servers{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:700px){.info{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.on{opacity:1}
+@keyframes drift{to{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drift{animation:drift 14s linear infinite}
+.reel{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
+@media(prefers-reduced-motion:reduce){.drift,.reel{animation:none}.poster{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="logo" href="#home" aria-label="WaveFilm trang chủ">
+   <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="4" fill="#0b4fc4"/><g fill="#0b4fc4"><circle cx="17" cy="8" r="3"/><circle cx="17" cy="26" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="26" cy="17" r="3"/></g><path d="M2 22c4-3 7-3 10 0s7 3 10 0 7-3 10 0v12H2z" fill="#7fd3ff" opacity=".9"/></svg>
+   Wave<span>Film</span>
+  </a>
+  <nav id="nav" aria-label="Danh mục"></nav>
+  <label class="search">
+   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b9d0f5" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+   <input id="q" type="search" placeholder="Tìm phim, diễn viên…" aria-label="Tìm phim">
+  </label>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="wrap">
+  <div>
+   <div class="meta" id="hmeta"></div>
+   <h1 id="htitle">Đang tải…</h1>
+   <p id="hdesc"></p>
+   <div class="btns">
+    <button class="btn p" id="hplay">▶ Xem ngay</button>
+    <button class="btn g" id="hsave">＋ Lưu phim</button>
+   </div>
+  </div>
+  <div class="art" aria-hidden="true">
+   <svg viewBox="0 0 520 380">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec8ff"/><stop offset="1" stop-color="#0b4fc4"/></linearGradient>
+     <linearGradient id="wv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9dcff"/></linearGradient>
+     <clipPath id="frame"><rect x="40" y="40" width="440" height="300" rx="28"/></clipPath>
+    </defs>
+    <!-- film strip -->
+    <g transform="rotate(-8 260 190)">
+     <rect x="10" y="120" width="500" height="150" rx="10" fill="#041d4d"/>
+     <g fill="#ffffffcc"><rect x="22" y="130" width="16" height="12" rx="3"/><rect x="58" y="130" width="16" height="12" rx="3"/><rect x="94" y="130" width="16" height="12" rx="3"/><rect x="130" y="130" width="16" height="12" rx="3"/><rect x="166" y="130" width="16" height="12" rx="3"/><rect x="202" y="130" width="16" height="12" rx="3"/><rect x="238" y="130" width="16" height="12" rx="3"/><rect x="274" y="130" width="16" height="12" rx="3"/><rect x="310" y="130" width="16" height="12" rx="3"/><rect x="346" y="130" width="16" height="12" rx="3"/><rect x="382" y="130" width="16" height="12" rx="3"/><rect x="418" y="130" width="16" height="12" rx="3"/><rect x="454" y="130" width="16" height="12" rx="3"/><rect x="490" y="130" width="12" height="12" rx="3"/>
+     <rect x="22" y="248" width="16" height="12" rx="3"/><rect x="58" y="248" width="16" height="12" rx="3"/><rect x="94" y="248" width="16" height="12" rx="3"/><rect x="130" y="248" width="16" height="12" rx="3"/><rect x="166" y="248" width="16" height="12" rx="3"/><rect x="202" y="248" width="16" height="12" rx="3"/><rect x="238" y="248" width="16" height="12" rx="3"/><rect x="274" y="248" width="16" height="12" rx="3"/><rect x="310" y="248" width="16" height="12" rx="3"/><rect x="346" y="248" width="16" height="12" rx="3"/><rect x="382" y="248" width="16" height="12" rx="3"/><rect x="418" y="248" width="16" height="12" rx="3"/><rect x="454" y="248" width="16" height="12" rx="3"/><rect x="490" y="248" width="12" height="12" rx="3"/></g>
+     <rect x="30" y="152" width="140" height="86" rx="6" fill="url(#sky)"/>
+     <rect x="186" y="152" width="140" height="86" rx="6" fill="url(#sky)"/>
+     <rect x="342" y="152" width="150" height="86" rx="6" fill="url(#sky)"/>
+     <path d="M30 210c20-14 40-14 60 0s40 14 80 0v28H30z" fill="#fff" opacity=".85"/>
+     <path d="M186 200c25-20 45-20 70 0s45 18 70 2v36H186z" fill="#fff" opacity=".85"/>
+     <path d="M342 195c30-28 60-28 90 0s40 20 60 6v37H342z" fill="#fff" opacity=".85"/>
+     <circle cx="140" cy="172" r="9" fill="#fff" opacity=".8"/>
+    </g>
+    <!-- reel -->
+    <g transform="translate(398 92)">
+     <ellipse cx="6" cy="78" rx="66" ry="10" fill="#02143a" opacity=".35"/>
+     <g class="reel">
+      <circle r="74" fill="#e9f4ff"/>
+      <circle r="74" fill="none" stroke="#a9cdf5" stroke-width="6"/>
+      <circle r="18" fill="#0b4fc4"/><circle r="7" fill="#e9f4ff"/>
+      <g fill="#0b4fc4"><circle cy="-44" r="18"/><circle cy="44" r="18"/><circle cx="-44" r="18"/><circle cx="44" r="18"/><circle cx="31" cy="31" r="9"/><circle cx="-31" cy="31" r="9"/><circle cx="31" cy="-31" r="9"/><circle cx="-31" cy="-31" r="9"/></g>
+     </g>
+    </g>
+    <!-- big wave -->
+    <path d="M0 330c50-70 120-100 190-70 40 18 50 60 20 70-25 8-40-14-26-28-60 10-60 80 6 90H0z" fill="url(#wv)"/>
+    <path d="M150 380c60-40 120-60 200-40s110 10 170-20v60z" fill="#ffffff" opacity=".9"/>
+   </svg>
+  </div>
+ </div>
+ <svg class="waves" viewBox="0 0 2880 130" preserveAspectRatio="none" aria-hidden="true">
+  <g class="drift"><path d="M0 70c240-60 480-60 720 0s480 60 720 0 480-60 720 0 480 60 720 0v60H0z" fill="#7fd3ff" opacity=".35"/></g>
+  <path d="M0 90c180-40 360-40 540 0s360 40 540 0 360-40 540 0 360 40 540 0 360-40 720 0v40H0z" fill="var(--bg)"/>
+ </svg>
+</section>
+
+<div class="wrap">
+ <div class="bar">
+  <div class="chips" id="genres" role="group" aria-label="Thể loại"></div>
+  <div class="sels">
+   <select id="country" aria-label="Quốc gia"></select>
+   <select id="year" aria-label="Năm"></select>
+   <select id="sort" aria-label="Sắp xếp"><option value="new">Mới cập nhật</option><option value="view">Xem nhiều</option><option value="rate">Điểm cao</option><option value="az">Tên A–Z</option></select>
+  </div>
+ </div>
+ <p class="note">Tên phim, poster và số liệu trên trang là dữ liệu mẫu để minh hoạ giao diện.</p>
+ <div id="rows"></div>
+</div>
+
+<section class="rank" id="ranking">
+ <div class="wrap">
+  <div class="rh"><h2>Bảng xếp hạng tuần</h2><small>Theo lượt xem</small></div>
+  <div class="top" id="top"></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <svg class="w" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style="background:var(--foam)"><path d="M0 30c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v30H0z" fill="#062a6e"/></svg>
+ <div class="wrap">
+  <div class="logo">Wave<span>Film</span></div>
+  <div>Phim lẻ · Phim bộ · Hoạt hình · TV Shows</div>
+  <div>© 2026 WaveFilm</div>
+ </div>
+</footer>
+
+<dialog id="dlg" aria-label="Chi tiết phim">
+ <button class="x" id="close" aria-label="Đóng">✕</button>
+ <div class="player" id="player"></div>
+ <div class="info" id="info"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const G=['Hành động','Tình cảm','Hài','Kinh dị','Viễn tưởng','Hoạt hình','Tâm lý','Phiêu lưu','Cổ trang','Tài liệu'];
+const C=['Việt Nam','Hàn Quốc','Mỹ','Nhật Bản','Trung Quốc','Thái Lan'];
+const T=[
+['Gió Ngang Mặt Biển','Hành động','Việt Nam',2026,'bo',16,8.7,982],
+['Người Gác Hải Đăng','Tâm lý','Việt Nam',2025,'le',1,8.9,1210],
+['Mùa Sứa Xanh','Tình cảm','Hàn Quốc',2026,'bo',12,8.1,870],
+['Thành Phố Dưới Nước','Viễn tưởng','Mỹ',2026,'le',1,8.4,1540],
+['Chú Cá Voi Nhỏ','Hoạt hình','Nhật Bản',2025,'le',1,9.0,760],
+['Đêm Sương Bến Cảng','Kinh dị','Thái Lan',2024,'le',1,7.6,640],
+['Thuỷ Triều Đỏ','Hành động','Mỹ',2025,'le',1,7.9,1320],
+['Kiếm Khách Đông Hải','Cổ trang','Trung Quốc',2026,'bo',36,8.2,1100],
+['Lớp Học Lướt Sóng','Hài','Hàn Quốc',2025,'bo',8,7.8,540],
+['Hành Trình Rạn San Hô','Tài liệu','Mỹ',2024,'le',1,8.8,430],
+['Quán Cà Phê Bờ Kè','Tình cảm','Việt Nam',2026,'bo',20,8.0,690],
+['Ngọn Hải Đăng Cuối Cùng','Phiêu lưu','Nhật Bản',2026,'le',1,8.5,910],
+['Tín Hiệu Từ Đáy Biển','Viễn tưởng','Hàn Quốc',2026,'bo',10,8.6,1050],
+['Bà Ngoại Làng Chài','Tâm lý','Việt Nam',2024,'le',1,8.3,520],
+['Hòn Đảo Mất Tích','Phiêu lưu','Mỹ',2025,'bo',8,7.7,800],
+['Cô Nàng Thuyền Trưởng','Hài','Thái Lan',2026,'le',1,7.5,610],
+['Bóng Ma Tàu Ngầm','Kinh dị','Hàn Quốc',2025,'le',1,7.4,700],
+['Hoàng Hậu Sông Dài','Cổ trang','Trung Quốc',2025,'bo',40,8.1,1280],
+['Ốc Nhỏ Phiêu Lưu Ký','Hoạt hình','Việt Nam',2026,'bo',24,8.4,450],
+['Biển Gọi Tên Em','Tình cảm','Thái Lan',2025,'bo',14,7.9,720],
+['Đặc Vụ Cảng Đêm','Hành động','Trung Quốc',2026,'le',1,7.8,980],
+['Ký Ức Mùa Bão','Tâm lý','Nhật Bản',2024,'le',1,8.6,580]
+];
+const DESC='Một câu chuyện về những con người sống cùng nhịp sóng: mất mát, hy vọng và lựa chọn giữa đất liền với biển khơi.';
+const film=T.map((r,i)=>({id:'f'+i,t:r[0],g:r[1],c:r[2],y:r[3],k:r[4],ep:r[5],r:r[6],v:r[7],now:Math.max(1,r[5]-((i*3)%4)),h:190+(i*11)%45,ord:i}));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={};try{store=JSON.parse(localStorage.getItem('wavefilm')||'{}')}catch(e){}
+store.list=store.list||[];store.hist=store.hist||{};
+const save=()=>{try{localStorage.setItem('wavefilm',JSON.stringify(store))}catch(e){}};
+const st={tab:'all',g:'',c:'',y:'',sort:'new',q:''};
+
+function poster(f,mini){
+ const h=f.h,id='p'+f.id+(mini?'m':'');
+ const words=f.t.split(' ');const lines=[];let cur='';
+ for(const w of words){if((cur+' '+w).trim().length>11&&cur){lines.push(cur);cur=w}else cur=(cur+' '+w).trim()}
+ lines.push(cur);
+ return `<svg viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 80% 62%)"/><stop offset="1" stop-color="hsl(${h+15} 85% 22%)"/></linearGradient></defs>
+ <rect width="200" height="300" fill="url(#${id})"/>
+ <circle cx="${50+(f.ord*37)%110}" cy="70" r="26" fill="#fff" opacity=".85"/>
+ <path d="M0 ${190+(f.ord%3)*8}c30-26 60-26 90 0s70 26 110-6v120H0z" fill="#fff" opacity=".25"/>
+ <path d="M0 ${215+(f.ord%4)*6}c40-20 70-20 100 0s60 18 100-4v100H0z" fill="#fff" opacity=".9"/>
+ <g fill="#0a1f44" opacity=".85"><rect x="0" y="0" width="10" height="300"/><rect x="190" y="0" width="10" height="300"/></g>
+ <g fill="#fff" opacity=".7">${Array.from({length:12},(_,i)=>`<rect x="2.5" y="${6+i*25}" width="5" height="9" rx="1.5"/><rect x="192.5" y="${6+i*25}" width="5" height="9" rx="1.5"/>`).join('')}</g>
+ ${mini?'':`<text x="100" y="${262-(lines.length-1)*11}" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif" font-weight="800" font-size="19" fill="#062a6e">${lines.map((l,i)=>`<tspan x="100" dy="${i?22:0}">${esc(l)}</tspan>`).join('')}</text>`}
+ </svg>`;
+}
+const epLabel=f=>f.k==='le'?'Full HD':`Tập ${f.now}/${f.ep}`;
+const card=f=>`<button class="card" data-id="${f.id}"><div class="poster">${poster(f)}<span class="badge">${epLabel(f)}</span><span class="badge r">${f.r.toFixed(1)}</span></div><b>${esc(f.t)}</b><i>${f.y} · ${esc(f.c)}</i></button>`;
+
+const tabs=[['all','Trang chủ'],['le','Phim lẻ'],['bo','Phim bộ'],['anim','Hoạt hình'],['list','Tủ phim']];
+$('#nav').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('');
+$('#genres').innerHTML=['',...G].map(g=>`<button class="chip" data-g="${g}">${g||'Tất cả'}</button>`).join('');
+$('#country').innerHTML='<option value="">Mọi quốc gia</option>'+C.map(c=>`<option>${c}</option>`).join('');
+$('#year').innerHTML='<option value="">Mọi năm</option>'+[2026,2025,2024].map(y=>`<option>${y}</option>`).join('');
+
+function filtered(){
+ const q=st.q.trim().toLowerCase();
+ let a=film.filter(f=>(!st.g||f.g===st.g)&&(!st.c||f.c===st.c)&&(!st.y||f.y==st.y)&&(!q||f.t.toLowerCase().includes(q)||f.g.toLowerCase().includes(q)));
+ if(st.tab==='le')a=a.filter(f=>f.k==='le');
+ if(st.tab==='bo')a=a.filter(f=>f.k==='bo');
+ if(st.tab==='anim')a=a.filter(f=>f.g==='Hoạt hình');
+ if(st.tab==='list')a=a.filter(f=>store.list.includes(f.id));
+ const s={new:(x,y)=>y.y-x.y||x.ord-y.ord,view:(x,y)=>y.v-x.v,rate:(x,y)=>y.r-x.r,az:(x,y)=>x.t.localeCompare(y.t,'vi')}[st.sort];
+ return a.sort(s);
+}
+function row(id,title,list,sub){
+ if(!list.length)return'';
+ return `<section class="row"><div class="rh"><h2>${title}</h2><div class="arrows"><button data-s="${id}" data-d="-1" aria-label="Trước">‹</button><button data-s="${id}" data-d="1" aria-label="Sau">›</button></div></div>${sub?`<p class="note" style="margin:-6px 0 10px">${sub}</p>`:''}<div class="strip" id="${id}">${list.map(card).join('')}</div></section>`;
+}
+function render(){
+ document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===st.tab));
+ document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.g));
+ const a=filtered();
+ const plain=st.tab==='all'&&!st.g&&!st.c&&!st.y&&!st.q&&st.sort==='new';
+ let h='';
+ if(plain){
+  const cont=film.filter(f=>store.hist[f.id]);
+  h+=row('r0','Xem tiếp',cont);
+  h+=row('r1','Mới cập nhật',[...film].sort((x,y)=>y.y-x.y||x.ord-y.ord).slice(0,12));
+  h+=row('r2','Phim bộ hot',film.filter(f=>f.k==='bo').sort((x,y)=>y.v-x.v));
+  h+=row('r3','Phim lẻ điểm cao',film.filter(f=>f.k==='le').sort((x,y)=>y.r-x.r));
+  h+=row('r4','Phim Việt Nam',film.filter(f=>f.c==='Việt Nam'));
+ }else{
+  const name=st.tab==='list'?'Tủ phim của bạn':st.q?`Kết quả cho “${esc(st.q)}”`:(tabs.find(t=>t[0]===st.tab)[1]+(st.g?' · '+st.g:''));
+  h=`<section class="row"><div class="rh"><h2>${name}</h2><small>${a.length} phim</small></div>${a.length?`<div class="grid">${a.map(card).join('')}</div>`:`<p class="empty">${st.tab==='list'?'Chưa có phim nào. Bấm “Lưu phim” ở trang chi tiết để thêm vào tủ.':'Không tìm thấy phim phù hợp. Thử bỏ bớt bộ lọc.'}</p>`}</section>`;
+ }
+ $('#rows').innerHTML=h;
+ const top=[...film].sort((x,y)=>y.v-x.v).slice(0,10),mx=top[0].v;
+ $('#top').innerHTML=top.map((f,i)=>`<button data-id="${f.id}"><span class="n">${i+1}</span><span class="mini">${poster(f,1)}</span><span style="flex:1"><b>${esc(f.t)}</b><br><small style="color:var(--soft)">${(f.v/10).toFixed(0)}K lượt · ${esc(f.g)}</small><span class="bar2"><span style="width:${f.v/mx*100}%"></span></span></span></button>`).join('');
+}
+// hero
+const hero=film[3];
+$('#hmeta').innerHTML=[`★ ${hero.r}`,hero.y,hero.c,hero.g,'Full HD · Vietsub'].map(t=>`<span class="tag">${t}</span>`).join('');
+$('#htitle').textContent=hero.t;
+$('#hdesc').textContent='Khi mực nước biển dâng cao, một thành phố sống sót dưới lòng đại dương bắt đầu nhận những tín hiệu lạ từ mặt nước. Một cô kỹ sư trẻ phải quyết định: ở lại hay vượt lên những con sóng.';
+
+// modal
+let cur=null,ep=1,timer=null,pct=0;
+function playerHTML(f,playing){
+ return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${f.h} 80% 55%)"/><stop offset="1" stop-color="#020c22"/></linearGradient></defs><rect width="1600" height="900" fill="url(#pl)"/><path d="M0 640c200-90 400-90 600 0s400 90 600 0 300-80 400-40v340H0z" fill="#fff" opacity=".18"/><path d="M0 720c220-70 440-70 660 0s440 70 660 0 200-40 280-30v240H0z" fill="#fff" opacity=".3"/></svg>
+ <div class="ov">${playing?`<div><b style="font-size:20px">${esc(f.t)}</b><br>${f.k==='bo'?'Tập '+ep+' · ':''}Đang phát bản xem thử</div>`:`<div><button class="play" id="pbtn" aria-label="Phát">▶</button><p style="margin:12px 0 0">${f.k==='bo'?'Tập '+ep:'Bản đầy đủ'}</p></div>`}</div>
+ <div class="ctrl"><span>${playing?'⏸':'▶'}</span><div class="prog"><span id="pg" style="width:${pct}%"></span></div><span id="tm">00:00</span><span>HD</span></div>`;
+}
+function info(f){
+ const saved=store.list.includes(f.id);
+ return `<div><h3>${esc(f.t)}</h3><div class="meta">${[`★ ${f.r.toFixed(1)}`,f.y,f.c,f.g,epLabel(f)].map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+ <p>${DESC}</p>
+ <div class="btns"><button class="btn a" id="mplay">▶ ${store.hist[f.id]?'Xem tiếp tập '+store.hist[f.id]:'Xem phim'}</button><button class="btn" style="background:var(--foam);color:var(--ink)" id="msave">${saved?'✓ Đã lưu':'＋ Lưu phim'}</button><button class="btn" style="background:var(--foam);color:var(--ink)" id="mshare">Sao chép link</button></div>
+ <h4 style="margin:22px 0 4px">Máy chủ</h4><div class="servers"><button class="chip" aria-pressed="true">Vietsub #1</button><button class="chip" aria-pressed="false">Thuyết minh</button></div>
+ ${f.k==='bo'?`<h4 style="margin:16px 0 4px">Danh sách tập (${f.now}/${f.ep})</h4><div class="eps">${Array.from({length:f.now},(_,i)=>`<button data-ep="${i+1}" aria-current="${i+1===ep}">${i+1}</button>`).join('')}</div>`:''}
+ </div>
+ <aside class="side"><div class="poster" style="max-width:200px">${poster(f)}</div><dl style="margin-top:14px"><dt>Thể loại</dt><dd>${esc(f.g)}</dd><dt>Quốc gia</dt><dd>${esc(f.c)}</dd><dt>Năm</dt><dd>${f.y}</dd><dt>Lượt xem</dt><dd>${f.v.toLocaleString('vi-VN')}K</dd><dt>Chất lượng</dt><dd>Full HD</dd></dl></aside>`;
+}
+function open(id){
+ const f=film.find(x=>x.id===id);if(!f)return;
+ cur=f;ep=store.hist[f.id]||1;stop();pct=0;
+ $('#player').innerHTML=playerHTML(f,false);$('#info').innerHTML=info(f);
+ const d=$('#dlg');if(!d.open)d.showModal();d.scrollTop=0;
+}
+function stop(){clearInterval(timer);timer=null}
+function play(){
+ const f=cur;store.hist[f.id]=ep;save();pct=0;
+ $('#player').innerHTML=playerHTML(f,true);stop();
+ timer=setInterval(()=>{pct=Math.min(100,pct+.5);const pg=$('#pg');if(!pg)return stop();pg.style.width=pct+'%';const s=Math.round(pct*2.7);$('#tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(pct>=100)stop()},120);
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),1800)}
+function toggle(f){const i=store.list.indexOf(f.id);i<0?store.list.push(f.id):store.list.splice(i,1);save();toast(i<0?'Đã lưu vào tủ phim':'Đã bỏ khỏi tủ phim');return i<0}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.id){open(b.dataset.id);return}
+ if(b.dataset.tab){st.tab=b.dataset.tab;st.g='';render();$('#rows').scrollIntoView({behavior:'smooth'});return}
+ if('g' in b.dataset&&b.classList.contains('chip')&&b.closest('#genres')){st.g=b.dataset.g;render();return}
+ if(b.dataset.s){const s=document.getElementById(b.dataset.s);s.scrollBy({left:s.clientWidth*.85*b.dataset.d,behavior:'smooth'});return}
+ if(b.dataset.ep){ep=+b.dataset.ep;$('#info').querySelectorAll('[data-ep]').forEach(x=>x.setAttribute('aria-current',x===b));play();$('#dlg').scrollTop=0;render();return}
+ if(b.closest('.servers')){b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));toast('Đã đổi máy chủ: '+b.textContent);return}
+ switch(b.id){
+  case'pbtn':case'mplay':play();render();$('#dlg').scrollTop=0;break;
+  case'msave':b.textContent=toggle(cur)?'✓ Đã lưu':'＋ Lưu phim';render();break;
+  case'mshare':navigator.clipboard?.writeText(location.href.split('#')[0]+'#'+cur.id).then(()=>toast('Đã sao chép link'),()=>toast('Không sao chép được'))??toast('Không sao chép được');break;
+  case'close':$('#dlg').close();break;
+  case'hplay':open(hero.id);play();break;
+  case'hsave':toast(toggle(hero)?'Đã lưu vào tủ phim':'Đã bỏ khỏi tủ phim');render();break;
+ }
+});
+$('#dlg').addEventListener('close',()=>{stop();if(location.hash.startsWith('#f'))history.replaceState(null,'',location.pathname)});
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('#country').addEventListener('change',e=>{st.c=e.target.value;render()});
+$('#year').addEventListener('change',e=>{st.y=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
+render();
+const h=location.hash.slice(1);if(/^f\d+$/.test(h))open(h);
+}
+</script>
+</body>
+</html>
