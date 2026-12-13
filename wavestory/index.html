@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaveFilm</title>
-<meta name="claude:search" content="WaveFilm là trang xem phim trực tuyến tông xanh biển và trắng, với con sóng và cuộn phim làm hình ảnh chủ đạo. Người xem tìm kiếm phim, lọc theo thể loại, quốc gia, năm và loại phim, mở trang chi tiết để chọn tập, xem trình phát, lưu phim vào tủ phim, đăng nhập để bình luận và chấm sao từng phim. Giống một trang phim lẻ, phim bộ kiểu streaming.">
+<title>Wavestory</title>
+<meta name="claude:search" content="Wavestory — tell about your film story — là trang xem phim trực tuyến tông xanh biển và trắng, với con sóng và cuộn phim làm hình ảnh chủ đạo. Người xem tìm kiếm phim, lọc theo thể loại, quốc gia, năm và loại phim, mở trang chi tiết để chọn tập, xem trình phát, lưu phim vào tủ phim, đăng nhập để bình luận và chấm sao từng phim. Giống một trang phim lẻ, phim bộ kiểu streaming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
 <style>
@@ -26,6 +26,9 @@ header{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
 header .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.01em}
 .logo span{color:#7fd3ff}
+.logo .lt{color:#fff}
+@media(max-width:760px){.acct{margin-left:auto}.search{order:4;max-width:none;flex-basis:100%}}
+.lt{display:flex;flex-direction:column;line-height:1.05}.lt b{font-weight:800}.lt small{font-size:12px;font-weight:500;color:#b9d0f5;margin-top:3px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;border:0;color:#cfe2ff;padding:10px 12px;border-radius:10px;min-height:44px;font-weight:500}
 nav button[aria-current=true],nav button:hover{background:#ffffff1f;color:#fff}
@@ -149,9 +152,9 @@ textarea{min-height:84px;resize:vertical}
 <body>
 <header>
  <div class="wrap">
-  <a class="logo" href="#home" aria-label="WaveFilm trang chủ">
+  <a class="logo" href="#home" aria-label="Wavestory trang chủ">
    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff"/><circle cx="17" cy="17" r="4" fill="#0b4fc4"/><g fill="#0b4fc4"><circle cx="17" cy="8" r="3"/><circle cx="17" cy="26" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="26" cy="17" r="3"/></g><path d="M2 22c4-3 7-3 10 0s7 3 10 0 7-3 10 0v12H2z" fill="#7fd3ff" opacity=".9"/></svg>
-   Wave<span>Film</span>
+   <span class="lt"><b>Wave<span>story</span></b><small>Tell about your film story</small></span>
   </a>
   <nav id="nav" aria-label="Danh mục"></nav>
   <label class="search">
@@ -233,7 +236,7 @@ textarea{min-height:84px;resize:vertical}
  <div class="wrap">
   <div class="rh"><h2>Bảng xếp hạng tuần</h2><small>Theo lượt xem</small></div>
   <div class="top" id="top"></div>
-  <div class="rh" style="margin-top:32px"><h2>Bình luận mới</h2><small id="rcount"></small></div>
+  <div class="rh" style="margin-top:32px"><h2>Câu chuyện mới từ khán giả</h2><small id="rcount"></small></div>
   <div class="recent" id="recent"></div>
  </div>
 </section>
@@ -242,9 +245,9 @@ textarea{min-height:84px;resize:vertical}
 <footer>
  <svg class="w" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style="background:var(--foam)"><path d="M0 30c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v30H0z" fill="#062a6e"/></svg>
  <div class="wrap">
-  <div class="logo">Wave<span>Film</span></div>
+  <div class="logo"><span class="lt"><b>Wave<span>story</span></b><small>Tell about your film story</small></span></div>
   <div>Phim lẻ · Phim bộ · Hoạt hình · TV Shows</div>
-  <div>© 2026 WaveFilm</div>
+  <div>© 2026 Wavestory</div>
  </div>
 </footer>
 
@@ -450,7 +453,7 @@ function openLogin(){
   h=`<h3>Tài khoản của bạn</h3><div class="form" style="margin:0"><div class="who">${av(A.id,A.name)}<span>${esc(A.name)}</span></div></div>
   <p class="note" style="font-size:15px">Chế độ thử: tài khoản và bình luận chỉ lưu trên trình duyệt này.</p><button class="btn" style="background:var(--foam);color:var(--ink)" id="logout">Đăng xuất</button>`;
  }else{
-  h=`<h3>Đăng nhập WaveFilm</h3>
+  h=`<h3>Đăng nhập Wavestory</h3>
   <form id="lform" style="display:grid;gap:12px"><label>Tên hiển thị<input class="in" id="lname" maxlength="40" required autocomplete="nickname"></label>
   <button class="btn a" type="submit">Đăng nhập</button></form>
   <p class="note">Chế độ thử: tài khoản và bình luận chỉ lưu trên trình duyệt này.</p>`;
@@ -476,7 +479,7 @@ function renderCmt(fresh){
  let form;
  if(A.mode==='wait')form=`<div class="lock">Đang kết nối tài khoản…</div>`;
  else if(A.id&&A.canWrite)form=`<div class="form"><div class="fr"><div class="who">${av(A.id,A.name)}<span>${esc(A.name||'Bạn')}</span></div><div class="stars" role="group" aria-label="Chấm điểm">${[1,2,3,4,5].map(i=>`<button data-star="${i}" aria-label="${i} sao" class="${i<=rate?'on':''}">★</button>`).join('')}</div></div>
-  <textarea id="ctext" maxlength="500" placeholder="Bạn nghĩ gì về ${esc(f.t)}?" aria-label="Nội dung bình luận"></textarea>
+  <textarea id="ctext" maxlength="500" placeholder="Kể câu chuyện của bạn với ${esc(f.t)}…" aria-label="Nội dung bình luận"></textarea>
   <div class="fr"><small class="note" id="cerr">${esc(cmtErr)}</small><button class="btn a" id="send">Gửi bình luận</button></div></div>`;
  else if(A.id)form=`<div class="lock">Bạn đang có quyền xem. Chủ trang cần cấp quyền Contributor để bạn bình luận.</div>`;
  else form=`<div class="lock"><span>Đăng nhập để bình luận và chấm điểm phim.</span><button class="btn a" id="tologin">Đăng nhập</button></div>`;
