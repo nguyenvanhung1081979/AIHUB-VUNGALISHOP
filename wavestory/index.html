@@ -244,7 +244,7 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
  <div class="wrap">
   <span class="lt"><b>Wave<span>story</span></b><small>Tell about your film story</small></span>
   <div>Instagram: <b id="igText"></b></div>
-  <div>© 2026 Wavestory</div>
+  <div>© 2026 Wavestory · <button id="adminBtn" style="background:none;border:0;color:#b9d0f5;text-decoration:underline;min-height:44px;padding:0" hidden>Quản lý shop</button></div>
  </div>
 </footer>
 
@@ -260,6 +260,8 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
 {
 // ===== shop settings (sample) =====
 const IG='wavestory.film';
+// Supabase (used when the page runs outside Claude, e.g. on Vercel)
+const SB={url:'https://qcjlendwozushrfuerpq.supabase.co',key:'sb_publishable_qSDqPGozVBY5HXoawN3uvg_PCzb7dmU'};
 const CLOSED={from:'2027-02-04',to:'2027-02-12',text:'Shop nghỉ Tết từ 04/02/2027 đến 12/02/2027, không nhận / trả máy và không giao hàng những ngày này.'};
 const CAMS=[
  {id:'mju2-1',name:'Olympus Mju II · Máy 1',price:90000,spec:'35mm f/3.5 · chống nước nhẹ',body:'#d9dde3',trim:'#9aa3ad',kind:'clam'},
@@ -518,7 +520,7 @@ async function delStory(b){
 
 // ===== admin: manage bookings =====
 function renderAdmin(){
- const el=$('#admin');if(!(A.mode==='claude'&&A.admin)){el.innerHTML='';return}
+ const el=$('#admin');if(!(A.admin&&(A.mode==='claude'||A.mode==='sb'))){el.innerHTML='';return}
  const t=today(),up=bookings.filter(b=>b.to>=t).sort((a,b)=>a.from<b.from?-1:1);
  el.innerHTML=`<div class="admin"><h3 style="margin:0;font-size:22px">Quản lý lịch thuê <small class="chipf">chỉ quản lý shop thấy</small></h3>
  <form id="bForm" class="row2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end">
@@ -528,10 +530,11 @@ function renderAdmin(){
   <label class="f">Ghi chú<input class="in" id="bNote" maxlength="80" placeholder="Tên khách / IG"></label>
   <button class="btn sm b" type="submit">Thêm lịch</button>
  </form>
- ${up.length?`<ul>${up.map(b=>{const c=CAMS.find(c=>c.id===b.cam);return`<li><b>${esc(c?c.name:b.cam)}</b><span>${dm(b.from)} → ${dm(b.to)}</span><small style="color:var(--soft)">${esc(b.note||'')}</small><button class="del" data-bdel="${esc(b.id)}">Xoá</button></li>`}).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa có lịch thuê sắp tới. Thêm lịch khi đã xác nhận với khách để máy hiện "Đang có khách thuê".</p>'}</div>`;
+ ${up.length?`<ul>${up.map(b=>{const c=CAMS.find(c=>c.id===b.cam);return`<li><b>${esc(c?c.name:b.cam)}</b><span>${dm(b.from)} → ${dm(b.to)}</span><small style="color:var(--soft)">${esc(b.note||'')}</small><button class="del" data-bdel="${esc(b.id)}">Xoá</button></li>`}).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa có lịch thuê sắp tới. Thêm lịch khi đã xác nhận với khách để máy hiện "Đang có khách thuê".</p>'}${A.mode==='sb'?`<form id="pwForm" class="row2" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end;border-top:1px solid var(--line);padding-top:12px"><label class="f">Mật khẩu mới<input class="in" type="password" id="pwNew" minlength="8" required autocomplete="new-password"></label><button class="btn sm" type="submit">Đổi mật khẩu</button><button class="btn sm" type="button" id="sbOut">Thoát quản lý</button></form>`:''}</div>`;
+ const pf=$('#pwForm');if(pf)pf.addEventListener('submit',async e=>{e.preventDefault();try{await rpc('ws_set_password',{p_old:A.pw,p_new:$('#pwNew').value});A.pw=$('#pwNew').value;try{sessionStorage.setItem('ws_pw',A.pw)}catch(x){}toast('Đã đổi mật khẩu');$('#pwNew').value=''}catch(err){toast('Không đổi được mật khẩu (tối thiểu 8 ký tự)')}});
  $('#bForm').addEventListener('submit',async e=>{e.preventDefault();const b={cam:$('#bCam').value,from:$('#bFrom').value,to:$('#bTo').value,note:$('#bNote').value.trim()};
   if(!b.from||!b.to||b.to<b.from){toast('Ngày không hợp lệ');return}
-  try{await A.db.collection('bookings').add(b);toast('Đã thêm lịch')}catch(err){toast('Không lưu được lịch')}});
+  try{if(A.mode==='sb'){await rpc('ws_add_booking',{p_pw:A.pw,p_cam:b.cam,p_from:b.from,p_to:b.to,p_note:b.note});await sbLoad()}else await A.db.collection('bookings').add(b);toast('Đã thêm lịch')}catch(err){toast('Không lưu được lịch')}});
 }
 
 // ===== events =====
@@ -547,7 +550,9 @@ document.addEventListener('click',e=>{
  if(D.rm){store.cart.splice(+D.rm,1);save();paintCart();openCart();renderCams();return}
  if(D.star){rate=+D.star;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.star<=rate));return}
  if(D.del){delStory(b);return}
- if(D.bdel){A.db.collection('bookings').doc(D.bdel).delete().then(()=>toast('Đã xoá lịch'),()=>toast('Không xoá được'));return}
+ if(D.bdel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Bấm lần nữa để xoá';return}(A.mode==='sb'?rpc('ws_del_booking',{p_pw:A.pw,p_id:D.bdel}).then(sbLoad):A.db.collection('bookings').doc(D.bdel).delete()).then(()=>toast('Đã xoá lịch'),()=>toast('Không xoá được'));return}
+ if(b.id==='adminBtn'){openAdminLogin();return}
+ if(b.id==='sbOut'){A.admin=false;A.pw='';try{sessionStorage.removeItem('ws_pw')}catch(x){}renderAdmin();toast('Đã thoát quản lý');return}
  switch(b.id){
   case'findBtn':$('#finder').classList.toggle('on');if($('#finder').classList.contains('on')){const t=today();$('#fFrom').min=$('#fTo').min=t;if(!$('#fFrom').value){$('#fFrom').value=add(t,1);$('#fTo').value=add(t,2)}$('#fFrom').focus()}break;
   case'fClear':finder=null;renderCams();break;
@@ -567,9 +572,31 @@ document.addEventListener('input',e=>{if(e.target.id==='rFrom'||e.target.id==='r
 $('#finder').addEventListener('submit',e=>{e.preventDefault();const f=$('#fFrom').value,t=$('#fTo').value;if(!f||!t||t<f){toast('Chọn ngày nhận và trả hợp lệ');return}finder={from:f,to:t};renderCams()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 
+// ===== Supabase mode (no login for customers) =====
+async function rpc(fn,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json()}
+async function sbLoad(){
+ const r=await fetch(SB.url+'/rest/v1/ws_bookings?select=id,cam,date_from,date_to,note&date_to=gte.'+add(today(),-62)+'&limit=1000',{headers:{apikey:SB.key}});
+ if(!r.ok)throw new Error(r.status);
+ const rows=await r.json();
+ bookings=rows.map(x=>({id:String(x.id),cam:String(x.cam||''),from:String(x.date_from||''),to:String(x.date_to||''),note:String(x.note||'')})).filter(b=>/^\d{4}-\d\d-\d\d$/.test(b.from)&&/^\d{4}-\d\d-\d\d$/.test(b.to));
+ known=true;renderCams();renderAdmin();if($('#cal').open)renderCal();
+}
+function openAdminLogin(){
+ $('#lbox').innerHTML=`<h3>Quản lý shop</h3><form id="aform" style="display:grid;gap:12px"><label class="f">Mật khẩu quản lý<input class="in" type="password" id="apw" required autocomplete="current-password"></label><p class="err" id="aerr"></p><button class="btn y" type="submit">Vào quản lý</button></form>`;
+ const d=$('#login');if(!d.open)d.showModal();
+ $('#aform').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#apw').value;try{const ok=await rpc('ws_is_admin',{pw});if(!ok){$('#aerr').textContent='Sai mật khẩu.';return}A.admin=true;A.pw=pw;try{sessionStorage.setItem('ws_pw',pw)}catch(x){}d.close();renderAdmin();$('#admin').scrollIntoView({block:'center'});toast('Đã vào quản lý')}catch(err){$('#aerr').textContent='Không kết nối được, thử lại sau.'}});
+}
+async function sbBoot(){
+ A.mode='sb';
+ $('#story').hidden=true;document.querySelector('nav a[href="#story"]').hidden=true;$('#acct').hidden=true;$('#adminBtn').hidden=false;
+ let pw='';try{pw=sessionStorage.getItem('ws_pw')||''}catch(x){}
+ const tm=setTimeout(()=>{if(!known)toast('Chưa tải được lịch thuê, đang thử lại…')},10000);
+ try{await sbLoad()}catch(e){toast('Không tải được lịch thuê')}finally{clearTimeout(tm)}
+ if(pw){try{if(await rpc('ws_is_admin',{pw})){A.admin=true;A.pw=pw;renderAdmin()}}catch(e){}}
+}
 // ===== boot =====
 async function boot(){
- if(!window.claude?.use){setLocal();return}
+ if(!window.claude?.use){if(SB.url)sbBoot();else setLocal();return}
  paintAcct();renderStories(true);
  const fb=setTimeout(()=>{if(A.mode==='wait'){A.mode='claude-out';paintAcct();renderStories(true)}},15000);
  try{
