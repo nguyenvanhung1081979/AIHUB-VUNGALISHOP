@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wavestory</title>
 <meta name="claude:search" content="Wavestory (Wave Story — film camera rental) là trang cho thuê máy ảnh film point and shoot như Olympus mju, Konica, Canon Autoboy, Pentax Espio, tông xanh biển và trắng với con sóng và cuộn phim. Khách xem máy còn trống, lịch thuê theo ngày, chọn ngày nhận trả, thêm túi, film hoặc combo vào giỏ rồi gửi đơn qua Instagram, và kể câu chuyện film của mình. Giống một trang shop cho thuê máy film kiêm cửa hàng nhỏ.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:title" content="Wave Story · Film camera rental">
+<meta property="og:description" content="Thuê máy ảnh film point &amp; shoot theo ngày. Xem lịch máy trống, ảnh mẫu và đặt qua Instagram @wavestory.film.">
+<meta property="og:image" content="https://wavestory.vercel.app/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0a3a92">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
 <style>
@@ -399,7 +405,7 @@ const hs=c=>`<rect width="200" height="200" fill="#eaf6ff"/><path d="M0 150c40-2
 // hero art: three camera cards riding a film strip wave
 $('#heroArt').innerHTML=`<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax meet">
  <defs><clipPath id="hc"><rect width="200" height="200" rx="18"/></clipPath></defs>
- <g transform="translate(1040 76)"><g class="reel"><image href="img/logo.webp" x="-74" y="-74" width="148" height="148"/></g></g>
+ <g transform="translate(1040 76)"><image href="img/logo.webp" x="-80" y="-80" width="160" height="160"/></g>
  <g transform="translate(330 70) rotate(-7)"><g class="bob"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[4])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
  <g transform="translate(600 56) rotate(2)"><g class="bob2"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[1])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
  <g transform="translate(870 70) rotate(6)"><g class="bob3"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[0])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
