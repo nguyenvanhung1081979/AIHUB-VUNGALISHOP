@@ -122,7 +122,8 @@ textarea.in{min-height:84px;resize:vertical}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #03334f;background:#fff;color:var(--ink);font-weight:700}
 .chips button[aria-selected=true]{background:var(--deep);color:#fff}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr));gap:12px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr));gap:12px;grid-auto-flow:dense}
+@media(min-width:700px){.rgrid .rph:not(.ph0):nth-child(6n+1){grid-column:span 2;grid-row:span 2}}
 .rph{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;border:2.5px solid #03334f;background:#0a5a85;padding:0;cursor:zoom-in;display:block;width:100%}
 .rph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.rph:hover img{transform:scale(1.04)}
 .rph .tag{position:absolute;left:8px;bottom:8px;background:#fffffff0;color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -250,7 +251,9 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
   <h2>Ảnh tham khảo</h2>
   <p class="lead">Ảnh chụp thực tế bằng máy của shop, để bạn xem màu và chất ảnh trước khi chọn máy.</p>
   <div class="chips" id="refTabs" role="tablist" aria-label="Lọc theo máy"></div>
+  <p class="note" id="refCount" style="margin:0 0 8px"></p>
   <div class="rgrid" id="refGrid"></div>
+  <div class="cta" style="justify-content:center;margin-top:14px"><button class="btn" id="refMore" hidden></button></div>
   <div class="cta" style="justify-content:flex-start;margin-top:16px"><a class="btn b" data-ig href="https://www.instagram.com/wavestory.film/">Xem thêm ảnh trên Instagram</a></div>
  </div>
 </section>
@@ -328,17 +331,26 @@ const CAMS=[
 ];
 // Ảnh tham khảo: bỏ file vào img/refs/ (ảnh lớn tên.webp + ảnh nhỏ tên-s.webp) rồi thêm 1 dòng {cam:'mã máy', src:'tên', cap:'chú thích'}
 // Khi có SHEET_API, ảnh được đọc thẳng từ thư mục Drive "ẢNH MẪU" (thay cho danh sách này)
-let REFS=[
- {cam:'luna',src:'luna-1'},{cam:'luna',src:'luna-2'},{cam:'luna',src:'luna-3'},{cam:'luna',src:'luna-4'}
-];
+// ẢNH MẪU CỐ ĐỊNH của từng máy: luôn hiện, kể cả khi Drive lỗi.
+// Thêm ảnh: bỏ file vào img/refs/ (tên.webp + tên-s.webp) rồi ghi tên vào đúng máy. name = tên file gốc trên Drive (để không bị trùng).
+const FIXED_REFS={
+ mju115:[],
+ zup150:[],
+ luna:[{src:'luna-1',name:'IMG_2617.JPG'},{src:'luna-2',name:'IMG_6284.JPG'},{src:'luna-3',name:'000055.jpeg'},{src:'luna-4',name:'000056.JPEG'}],
+ espio90:[],
+ oz105:[]
+};
+const FIXED=Object.entries(FIXED_REFS).flatMap(([cam,a])=>a.map(r=>({...r,cam})));
+let REFS=FIXED.slice();
 const refThumb=r=>r.id?`https://lh3.googleusercontent.com/d/${encodeURIComponent(r.id)}=w640`:`img/refs/${encodeURIComponent(r.src)}-s.webp`;
 const refFull=r=>r.id?`https://lh3.googleusercontent.com/d/${encodeURIComponent(r.id)}=w1800`:`img/refs/${encodeURIComponent(r.src)}.webp`;
 async function loadDrivePhotos(){
  if(!SHEET_API)return;
  try{const r=await fetch(SHEET_API+(SHEET_API.includes('?')?'&':'?')+'photos=1');if(!r.ok)return;
   const j=await r.json();const ids=new Set(CAMS.map(c=>c.id));
-  const list=(Array.isArray(j.photos)?j.photos:[]).filter(p=>ids.has(String(p.cam))&&/^[\w-]{10,}$/.test(String(p.id))).map(p=>({cam:String(p.cam),id:String(p.id)}));
-  if(list.length){REFS=list;renderRefs();renderCams()}}catch(e){}
+  const have=new Set(FIXED.map(r=>r.cam+'|'+String(r.name||'').toLowerCase()));
+  const list=(Array.isArray(j.photos)?j.photos:[]).filter(p=>ids.has(String(p.cam))&&/^[\w-]{10,}$/.test(String(p.id))&&!have.has(p.cam+'|'+String(p.name||'').toLowerCase())).map(p=>({cam:String(p.cam),id:String(p.id)}));
+  if(list.length){REFS=FIXED.concat(list);renderRefs();renderCams()}}catch(e){}
 }
 const SHOP_ON=false; // bật true khi shop bán túi / film
 const BAGS=[
@@ -455,13 +467,16 @@ function renderCams(){
  $('#cams').innerHTML=list.length?list.map(c=>{const s=camStatus(c);return`<article class="card"><div class="pic">${camPic(c)}</div><div class="body"><h3>${esc(c.name)}</h3><div class="price">${vnd(c.price)}<small>/ngày</small></div><div class="spec">${esc(c.spec)}</div><div class="spec" style="font-size:14px">Cọc ship ${vnd(c.ship)} · cọc GDTT ${vnd(c.local)}</div><div class="pill ${s.k}">${esc(s.t)}</div>${(()=>{const n=REFS.filter(r=>r.cam===c.id).length;return`<div class="clinks"><button class="lk" data-calcam="${c.id}">Xem lịch</button><button class="lk" data-camph="${c.id}" ${n?'':'disabled'}>Xem ảnh chụp (${n})</button></div>`})()}<button class="btn sm b" data-rent="${c.id}">Chọn ngày thuê</button></div></article>`}).join(''):'<p class="empty">Không còn máy trống trong khoảng ngày này. Thử ngày khác hoặc xem lịch thuê.</p>';
 }
 // reference photos
-let refCam='all',refList=[];
+let refCam='all',refList=[],refShow=12;
 function renderRefs(){
  $('#refTabs').innerHTML=[{id:'all',name:'Tất cả'},...CAMS].map(c=>`<button role="tab" data-ref="${c.id}" aria-selected="${refCam===c.id}">${esc(c.id==='all'?c.name:c.name.replace(/ (Zoom|Deluxe|VP)\b/g,''))}</button>`).join('');
  const cams=refCam==='all'?CAMS:CAMS.filter(c=>c.id===refCam);
  refList=REFS.filter(r=>cams.some(c=>c.id===r.cam));
  const empty=cams.filter(c=>!REFS.some(r=>r.cam===c.id));
- $('#refGrid').innerHTML=refList.map((r,i)=>{const c=CAMS.find(x=>x.id===r.cam);return`<button class="rph" data-lb="${i}" aria-label="Xem ảnh ${esc(r.cap||c.name)}"><img src="${esc(refThumb(r))}" referrerpolicy="no-referrer" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}" loading="lazy"><span class="tag">${esc(c.name)}</span></button>`}).join('')
+ const shown=refList.slice(0,refShow);
+ $('#refMore').hidden=refList.length<=refShow;$('#refMore').textContent=`Xem thêm ảnh (${refList.length-refShow})`;
+ $('#refCount').textContent=refList.length?`${refList.length} ảnh`:'';
+ $('#refGrid').innerHTML=shown.map((r,i)=>{const c=CAMS.find(x=>x.id===r.cam);return`<button class="rph" data-lb="${i}" aria-label="Xem ảnh ${esc(r.cap||c.name)}"><img src="${esc(refThumb(r))}" referrerpolicy="no-referrer" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}" loading="lazy"><span class="tag">${esc(c.name)}</span></button>`}).join('')
   +empty.map(c=>`<div class="rph ph0"><span><b>${esc(c.name)}</b>Ảnh mẫu đang cập nhật</span></div>`).join('');
 }
 let lbI=0;
@@ -635,7 +650,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(!b)return;
  if(b.hasAttribute('data-close')){b.closest('dialog')?.close();if(b.tagName==='BUTTON')return}
  const D=b.dataset;
- if(D.ref){refCam=D.ref;renderRefs();return}
+ if(D.ref){refCam=D.ref;refShow=12;renderRefs();return}
+ if(b.id==='refMore'){refShow+=12;renderRefs();return}
  if(D.refgo){refCam=D.refgo;renderRefs();$('#anh').scrollIntoView({behavior:'smooth'});return}
  if(D.lb){openLb(+D.lb);return}
  if(D.lbn){openLb(lbI+ +D.lbn,+D.lbn);return}
