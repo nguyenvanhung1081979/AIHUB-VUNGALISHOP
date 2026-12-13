@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wavestory</title>
-<meta name="claude:search" content="Wavestory — tell about your film story — là shop cho thuê máy ảnh film point and shoot, bán túi chần bông và cuộn film, tông xanh biển và trắng với con sóng và cuộn phim. Khách xem máy còn trống, lịch thuê theo ngày, chọn ngày nhận trả, thêm túi, film hoặc combo vào giỏ rồi gửi đơn qua Instagram, và kể câu chuyện film của mình. Giống một trang shop cho thuê máy film kiêm cửa hàng nhỏ.">
+<meta name="claude:search" content="Wavestory (Wave Story — film camera rental) là trang cho thuê máy ảnh film point and shoot như Olympus mju, Konica, Canon Autoboy, Pentax Espio, tông xanh biển và trắng với con sóng và cuộn phim. Khách xem máy còn trống, lịch thuê theo ngày, chọn ngày nhận trả, thêm túi, film hoặc combo vào giỏ rồi gửi đơn qua Instagram, và kể câu chuyện film của mình. Giống một trang shop cho thuê máy film kiêm cửa hàng nhỏ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
 <style>
@@ -70,7 +70,9 @@ label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
 textarea.in{min-height:84px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
 .card{background:var(--card);border:2.5px solid #021840;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 #02184022}
-.pic{aspect-ratio:1/1;border-bottom:2.5px solid #021840;display:block}
+.ph{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(180deg,#f2f9ff,#cfe8ff);padding:8% 10%}.ph img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px #06286e40)}
+.price-t{border-collapse:collapse;width:100%;min-width:420px;background:var(--card);border:2.5px solid #021840;border-radius:16px;overflow:hidden}.price-t th,.price-t td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}.price-t thead th{background:var(--foam);font-size:14px}.price-t td b{color:var(--sea)}
+.pic{aspect-ratio:4/3;border-bottom:2.5px solid #021840;display:block}
 .pic svg{display:block;width:100%;height:100%}
 .body{padding:14px 16px 16px;display:grid;gap:6px;flex:1;align-content:start}
 .body h3{margin:0;font-size:20px;line-height:1.2}
@@ -154,10 +156,10 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
 <header>
  <div class="wrap">
   <a class="logo" href="#top" aria-label="Wavestory trang chủ">
-   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#021840" stroke-width="2"/><circle cx="20" cy="20" r="4.5" fill="#0b4fc4"/><g fill="#0b4fc4"><circle cx="20" cy="9.5" r="3.6"/><circle cx="20" cy="30.5" r="3.6"/><circle cx="9.5" cy="20" r="3.6"/><circle cx="30.5" cy="20" r="3.6"/></g><path d="M2.5 26c5-4 9-4 13 0s9 4 13 0 7-3 9-1.5V30a18 18 0 0 1-35 0z" fill="#7fd3ff"/></svg>
+   <img src="img/logo-sm.webp" width="44" height="44" alt="" style="border-radius:50%;flex:none">
    <span class="lt"><b>Wave<span>story</span></b><small>Tell about your film story</small></span>
   </a>
-  <nav aria-label="Danh mục"><a href="#thue">Thuê máy</a><a href="#tui">Túi</a><a href="#film">Film</a><a href="#story">Câu chuyện</a></nav>
+  <nav aria-label="Danh mục"><a href="#thue">Thuê máy</a><a href="#gia">Bảng giá</a><a href="#tui">Túi</a><a href="#film">Film</a><a href="#story">Câu chuyện</a></nav>
   <button class="hb cartb" id="cartBtn" aria-label="Giỏ hàng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#062a6e" stroke-width="2.4" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="t">Giỏ hàng</span> <i id="cartN">0</i></button>
   <button class="hb acct out" id="acct">Đăng nhập</button>
  </div>
@@ -168,12 +170,13 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
  <div class="wrap">
   <h1>Wave<span>story</span></h1>
   <p class="tag">Tell about your film story</p>
-  <p>Thuê máy ảnh film point &amp; shoot theo ngày, mua túi chần bông may tay và cuộn film, mua lẻ hoặc combo. Chọn trên web rồi gửi đơn cho shop qua Instagram.</p>
+  <p>Film camera rental: thuê máy ảnh film point &amp; shoot theo ngày, xem lịch máy trống, chọn ngày nhận – trả rồi gửi đơn cho shop qua Instagram <b>@wavestory.film</b>.</p>
   <div class="cta">
    <a class="btn y" href="#thue">Thuê máy</a>
-   <a class="btn" href="#tui">Mua túi</a>
-   <a class="btn" href="#film">Mua film</a>
-   <a class="btn" href="#combo">Combo túi + film</a>
+   <button class="btn" id="calBtn2">Lịch thuê máy</button>
+   <a class="btn" href="#gia">Bảng giá &amp; cọc</a>
+   <a class="btn" href="#tui" data-shop>Mua túi</a>
+   <a class="btn" href="#film" data-shop>Mua film</a>
   </div>
  </div>
  <div class="art" id="heroArt" aria-hidden="true"></div>
@@ -196,7 +199,10 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
    <p class="note" id="fRes" style="flex-basis:100%;margin:0"></p>
   </form>
   <div class="grid" id="cams"></div>
-  <p class="note">Mẫu máy, giá và lịch trên trang là dữ liệu mẫu, shop thay bằng thông tin thật của mình.</p>
+  <p class="note">Giá và tiền cọc theo bảng giá trên Instagram @wavestory.film.</p>
+  <div id="gia" style="margin-top:28px"><h3 style="font-size:clamp(24px,3vw,32px);margin:0 0 6px">Bảng giá thuê &amp; cọc</h3>
+  <p class="lead" style="margin-bottom:10px"><b>Cọc ship</b>: khi shop giao máy tận nơi. <b>Cọc GDTT</b>: khi nhận máy trực tiếp tại shop.</p>
+  <div style="overflow-x:auto"><table class="price-t"><thead><tr><th>Máy</th><th>Giá thuê</th><th>Cọc ship</th><th>Cọc GDTT</th></tr></thead><tbody id="priceRows"></tbody></table></div></div>
   <div id="admin"></div>
  </div>
 </section>
@@ -262,15 +268,15 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
 const IG='wavestory.film';
 // Supabase (used when the page runs outside Claude, e.g. on Vercel)
 const SB={url:'https://qcjlendwozushrfuerpq.supabase.co',key:'sb_publishable_qSDqPGozVBY5HXoawN3uvg_PCzb7dmU'};
-const CLOSED={from:'2027-02-04',to:'2027-02-12',text:'Shop nghỉ Tết từ 04/02/2027 đến 12/02/2027, không nhận / trả máy và không giao hàng những ngày này.'};
+const CLOSED=null; // ví dụ: {from:'2027-02-04',to:'2027-02-12',text:'Shop nghỉ Tết…'}
 const CAMS=[
- {id:'mju2-1',name:'Olympus Mju II · Máy 1',price:90000,spec:'35mm f/3.5 · chống nước nhẹ',body:'#d9dde3',trim:'#9aa3ad',kind:'clam'},
- {id:'mju2-2',name:'Olympus Mju II · Máy 2',price:90000,spec:'35mm f/3.5 · chống nước nhẹ',body:'#1f2733',trim:'#4b5563',kind:'clam'},
- {id:'l35af',name:'Nikon L35AF',price:80000,spec:'35mm f/2.8 · chụp ngược sáng tốt',body:'#22262c',trim:'#c43b2f',kind:'box'},
- {id:'espio',name:'Pentax Espio 120SW II',price:90000,spec:'28–120mm · siêu nét',body:'#cfd3d8',trim:'#7c858f',kind:'zoom'},
- {id:'bigmini',name:'Konica Big Mini',price:85000,spec:'35mm f/3.5 · nhỏ gọn',body:'#b9bec5',trim:'#2f3640',kind:'box'},
- {id:'autoboy',name:'Canon Autoboy Tele',price:75000,spec:'40/70mm · đổi tiêu cự',body:'#2a2d33',trim:'#8b929b',kind:'zoom'}
+ {id:'mju115',name:'Olympus mju Zoom 115 Deluxe',price:70000,ship:2800000,local:1400000,spec:'Zoom 38–115mm · chống nước nhẹ (all weather)',img:'mju115.webp'},
+ {id:'zup150',name:'Konica Z-up 150 VP',price:55000,ship:1200000,local:600000,spec:'Zoom 38–150mm',img:'zup150.webp'},
+ {id:'luna',name:'Canon Autoboy Luna',price:60000,ship:1200000,local:600000,spec:'Zoom · có chế độ panorama',img:'luna.webp'},
+ {id:'espio90',name:'Pentax Espio 90MC',price:60000,ship:2100000,local:1050000,spec:'Zoom 38–90mm',img:'espio90.webp'},
+ {id:'oz105',name:'Olympus OZ 105R',price:55000,ship:1500000,local:750000,spec:'Zoom 38–105mm',img:'oz105.webp'}
 ];
+const SHOP_ON=false; // bật true khi shop bán túi / film
 const BAGS=[
  {id:'bag-wave',name:'Túi chần bông Sóng',price:220000,spec:'20 × 15 cm · quai đeo chéo',colors:[['Xanh biển','#0b4fc4'],['Trắng kem','#f3efe6'],['Xanh nhạt','#8fd0ff']]},
  {id:'bag-reel',name:'Túi chần bông Cuộn Film',price:240000,spec:'22 × 16 cm · có ngăn đựng film',colors:[['Xanh đậm','#062a6e'],['Trắng','#ffffff'],['San hô','#ff7b70']]},
@@ -304,9 +310,10 @@ let store={};try{store=JSON.parse(localStorage.getItem('wavestory')||'{}')}catch
 store.cart=Array.isArray(store.cart)?store.cart:[];store.cust=store.cust||{};
 const save=()=>{try{localStorage.setItem('wavestory',JSON.stringify(store))}catch(e){}};
 $('#igText').textContent='@'+IG;$('#chat').href='https://ig.me/m/'+IG;
-$('#notice').innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="3" fill="#ff5a4e"/><rect x="3" y="4" width="18" height="6" rx="3" fill="#c63c32"/><circle cx="12" cy="15" r="3" fill="#ffc93c"/></svg><span>'+esc(CLOSED.text)+'</span>';
+if(!CLOSED)$('#notice').hidden=true;else $('#notice').innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="3" fill="#ff5a4e"/><rect x="3" y="4" width="18" height="6" rx="3" fill="#c63c32"/><circle cx="12" cy="15" r="3" fill="#ffc93c"/></svg><span>'+esc(CLOSED.text)+'</span>';
 
 // ===== drawings =====
+const camPic=c=>`<span class="ph"><img src="img/${c.img}" alt="${esc(c.name)}" loading="lazy"></span>`;
 function camSVG(c,bg){
  const id='g'+c.id.replace(/\W/g,'');
  const lens=c.kind==='zoom'?`<circle cx="112" cy="104" r="34" fill="${c.trim}"/><circle cx="112" cy="104" r="26" fill="#111"/>`:`<circle cx="112" cy="104" r="28" fill="${c.trim}"/><circle cx="112" cy="104" r="21" fill="#111"/>`;
@@ -340,13 +347,13 @@ function filmSVG(f){
  <rect x="74" y="166" width="36" height="10" rx="3" fill="#9aa3ad" stroke="#021840" stroke-width="3"/>
  </svg>`;
 }
-const hs=c=>camSVG(c,1).replace('<svg ','<svg width="200" height="200" ');
+const hs=c=>`<rect width="200" height="200" fill="#eaf6ff"/><path d="M0 150c40-22 70-22 100 0s60 20 100 0v50H0z" fill="#cfe8ff"/><image href="img/${c.img}" x="14" y="30" width="172" height="130" preserveAspectRatio="xMidYMid meet"/>`;
 // hero art: three camera cards riding a film strip wave
 $('#heroArt').innerHTML=`<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax meet">
  <defs><clipPath id="hc"><rect width="200" height="200" rx="18"/></clipPath></defs>
- <g transform="translate(1030 70)"><g class="reel"><circle r="62" fill="#e9f4ff" stroke="#021840" stroke-width="5"/><circle r="15" fill="#0b4fc4"/><circle r="6" fill="#e9f4ff"/><g fill="#0b4fc4"><circle cy="-36" r="15"/><circle cy="36" r="15"/><circle cx="-36" r="15"/><circle cx="36" r="15"/></g></g></g>
- <g transform="translate(330 70) rotate(-7)"><g class="bob"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[2])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
- <g transform="translate(600 56) rotate(2)"><g class="bob2"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[3])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
+ <g transform="translate(1040 76)"><g class="reel"><image href="img/logo.webp" x="-74" y="-74" width="148" height="148"/></g></g>
+ <g transform="translate(330 70) rotate(-7)"><g class="bob"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[4])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
+ <g transform="translate(600 56) rotate(2)"><g class="bob2"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[1])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
  <g transform="translate(870 70) rotate(6)"><g class="bob3"><g transform="translate(-100 0)"><g clip-path="url(#hc)">${hs(CAMS[0])}</g><rect width="200" height="200" rx="18" fill="none" stroke="#021840" stroke-width="5"/></g></g></g>
  <path d="M0 250c80-60 150-70 210-30 40 26 30 70-6 66-26-3-28-34-4-40-80-6-120 40-200 80z" fill="#fff"/>
  <path d="M1200 240c-80-60-150-70-210-30-40 26-30 70 6 66 26-3 28-34 4-40 80-6 120 40 200 80z" fill="#fff"/>
@@ -367,7 +374,7 @@ function camStatus(c){
  return{k:'ok',t:'Còn trống, nhận được ngay'};
 }
 function conflict(cam,from,to){
- if(overlap(from,to,CLOSED.from,CLOSED.to))return'Khoảng ngày này trùng lịch nghỉ của shop.';
+ if(CLOSED&&overlap(from,to,CLOSED.from,CLOSED.to))return'Khoảng ngày này trùng lịch nghỉ của shop.';
  const b=bookings.find(b=>b.cam===cam&&overlap(from,to,b.from,b.to));
  if(b)return`Máy đã có lịch ${dm(b.from)}–${dm(b.to)}. Chọn ngày khác nhé.`;
  const c=store.cart.find(i=>i.type==='rent'&&i.id===cam&&overlap(from,to,i.from,i.to));
@@ -379,7 +386,7 @@ function renderCams(){
  let list=CAMS;
  if(finder)list=CAMS.filter(c=>!conflict(c.id,finder.from,finder.to));
  $('#fRes').textContent=finder?(known?`${list.length}/${CAMS.length} máy còn trống từ ${dm(finder.from)} đến ${dm(finder.to)}.`:'Chưa xem được lịch đặt máy khi chưa đăng nhập, shop sẽ xác nhận máy trống qua Instagram.'):'';
- $('#cams').innerHTML=list.length?list.map(c=>{const s=camStatus(c);return`<article class="card"><div class="pic">${camSVG(c,1)}</div><div class="body"><h3>${esc(c.name)}</h3><div class="price">${vnd(c.price)}<small>/ngày</small></div><div class="spec">${esc(c.spec)}</div><div class="pill ${s.k}">${esc(s.t)}</div><button class="btn sm b" data-rent="${c.id}">Chọn ngày thuê</button></div></article>`}).join(''):'<p class="empty">Không còn máy trống trong khoảng ngày này. Thử ngày khác hoặc xem lịch thuê.</p>';
+ $('#cams').innerHTML=list.length?list.map(c=>{const s=camStatus(c);return`<article class="card"><div class="pic">${camPic(c)}</div><div class="body"><h3>${esc(c.name)}</h3><div class="price">${vnd(c.price)}<small>/ngày</small></div><div class="spec">${esc(c.spec)}</div><div class="spec" style="font-size:14px">Cọc ship ${vnd(c.ship)} · cọc GDTT ${vnd(c.local)}</div><div class="pill ${s.k}">${esc(s.t)}</div><button class="btn sm b" data-rent="${c.id}">Chọn ngày thuê</button></div></article>`}).join(''):'<p class="empty">Không còn máy trống trong khoảng ngày này. Thử ngày khác hoặc xem lịch thuê.</p>';
 }
 // rent dialog
 let rentCam=null;
@@ -401,6 +408,8 @@ function calcRent(){
 }
 // products
 function renderShop(){
+ $('#priceRows').innerHTML=CAMS.map(c=>`<tr><td>${esc(c.name)}</td><td><b>${vnd(c.price)}</b>/ngày</td><td>${vnd(c.ship)}</td><td>${vnd(c.local)}</td></tr>`).join('');
+ if(!SHOP_ON){['#tui','#film','#combo'].forEach(q=>{const e=$(q);if(e)e.hidden=true});document.querySelectorAll('nav a[href="#tui"],nav a[href="#film"],[data-shop]').forEach(a=>a.hidden=true);document.querySelectorAll('svg.wv').forEach((w,i)=>{if(i<2)w.hidden=true});return}
  const prodCard=(p,pic,extra,btn)=>`<article class="card"><div class="pic">${pic}</div><div class="body"><h3>${esc(p.name)}</h3><div class="price">${vnd(p.price)}${p.was?` <small style="text-decoration:line-through;color:var(--soft)">${vnd(p.was)}</small>`:''}</div><div class="spec">${esc(p.spec)}</div>${extra}${btn}</div></article>`;
  const colorOpts=p=>`<div class="opts" role="group" aria-label="Màu">${p.colors.map((c,i)=>`<button data-color="${p.id}" data-i="${i}" aria-pressed="${i===0}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c[1]};border:1.5px solid #021840;vertical-align:-2px;margin-right:6px"></span>${esc(c[0])}</button>`).join('')}</div>`;
  $('#bags').innerHTML=BAGS.map(p=>prodCard(p,`<span id="pic-${p.id}">${bagSVG(p.colors[0][1])}</span>`,colorOpts(p),`<button class="btn sm y" data-buy="${p.id}">Thêm vào giỏ</button>`)).join('');
@@ -412,9 +421,10 @@ const findP=id=>[...BAGS,...FILMS,...COMBOS].find(p=>p.id===id);
 
 // ===== cart =====
 function cartCount(){return store.cart.reduce((s,i)=>s+(i.type==='rent'?1:i.qty),0)}
+function depTotal(ship){return store.cart.filter(i=>i.type==='rent').reduce((s,i)=>{const c=CAMS.find(c=>c.id===i.id);return s+(c?(ship?c.ship:c.local):0)},0)}
 function lineTotal(i){if(i.type==='rent'){const c=CAMS.find(c=>c.id===i.id);return c?c.price*Math.max(1,days(i.from,i.to)):0}const p=findP(i.id);return p?p.price*i.qty:0}
 function paintCart(){$('#cartN').textContent=cartCount()}
-function thumb(i){if(i.type==='rent'){const c=CAMS.find(c=>c.id===i.id);return c?camSVG(c,1):''}const p=findP(i.id);if(!p)return'';if(p.colors)return bagSVG(p.colors[i.color||0][1],p.film);return filmSVG(p)}
+function thumb(i){if(i.type==='rent'){const c=CAMS.find(c=>c.id===i.id);return c?camPic(c):''}const p=findP(i.id);if(!p)return'';if(p.colors)return bagSVG(p.colors[i.color||0][1],p.film);return filmSVG(p)}
 function itemName(i){if(i.type==='rent'){const c=CAMS.find(c=>c.id===i.id);return(c?c.name:'Máy')}const p=findP(i.id);return(p?p.name:'')+(p?.colors?' · '+p.colors[i.color||0][0]:'')}
 function itemSub(i){return i.type==='rent'?`Thuê ${dm(i.from)} → ${dm(i.to)} · ${Math.max(1,days(i.from,i.to))} ngày`:vnd(findP(i.id)?.price||0)+' / cái'}
 function openCart(){
@@ -422,23 +432,23 @@ function openCart(){
  const total=store.cart.reduce((s,i)=>s+lineTotal(i),0),c=store.cust,hasRent=store.cart.some(i=>i.type==='rent');
  $('#cartBox').innerHTML=`<h3>Giỏ hàng</h3>${store.cart.length?`<ul class="items">${store.cart.map((i,k)=>`<li><span class="th">${thumb(i)}</span><span><b>${esc(itemName(i))}</b><br><small style="color:var(--soft)">${esc(itemSub(i))}</small><br><b>${vnd(lineTotal(i))}</b></span><span>${i.type==='rent'?`<button class="del" data-rm="${k}">Bỏ</button>`:`<span class="qty"><button data-q="${k}" data-d="-1" aria-label="Bớt">−</button><b>${i.qty}</b><button data-q="${k}" data-d="1" aria-label="Thêm">+</button></span>`}</span></li>`).join('')}</ul>
  <div class="sum"><span>Tạm tính</span><span>${vnd(total)}</span></div>
- ${hasRent?'<p class="note" style="margin:0">Thuê máy cần đặt cọc và giấy tờ; shop sẽ báo khi xác nhận lịch.</p>':''}
+ ${hasRent?`<div class="sum" style="font-weight:600"><span id="depL">Tiền cọc</span><span id="depV"></span></div><p class="note" style="margin:0">Cọc hoàn lại khi trả máy. Shop sẽ báo thủ tục khi xác nhận lịch.</p>`:''}
  <form id="coForm" style="display:grid;gap:12px">
   <div class="row2"><label class="f">Họ tên<input class="in" id="cName" required autocomplete="name" value="${esc(c.name||'')}"></label><label class="f">Số điện thoại<input class="in" id="cPhone" required inputmode="tel" autocomplete="tel" value="${esc(c.phone||'')}"></label></div>
-  <div class="seg" role="radiogroup" aria-label="Nhận hàng"><label><input type="radio" name="ship" value="shop" ${c.ship!=='ship'?'checked':''}>Nhận tại shop</label><label><input type="radio" name="ship" value="ship" ${c.ship==='ship'?'checked':''}>Giao hàng</label></div>
+  <div class="seg" role="radiogroup" aria-label="Nhận hàng"><label><input type="radio" name="ship" value="shop" ${c.ship!=='ship'?'checked':''}>Nhận trực tiếp</label><label><input type="radio" name="ship" value="ship" ${c.ship==='ship'?'checked':''}>Ship tận nơi</label></div>
   <label class="f" id="addrL" ${c.ship==='ship'?'':'hidden'}>Địa chỉ giao<input class="in" id="cAddr" autocomplete="street-address" value="${esc(c.addr||'')}"></label>
-  <label class="f">Ghi chú<textarea class="in" id="cNote" placeholder="Giờ nhận máy, màu túi thay thế…">${esc(c.note||'')}</textarea></label>
+  <label class="f">Ghi chú<textarea class="in" id="cNote" placeholder="Giờ nhận máy, nơi bạn định chụp…">${esc(c.note||'')}</textarea></label>
   <button class="btn y" type="submit">Gửi đơn qua Instagram</button>
  </form>`:'<p class="empty">Giỏ hàng đang trống. Chọn máy thuê, túi hoặc film để bắt đầu.</p><a class="btn b" href="#thue" data-close>Xem máy cho thuê</a>'}`;
  const d=$('#cart');if(!d.open)d.showModal();
- const f=$('#coForm');if(f){f.addEventListener('change',e=>{if(e.target.name==='ship')$('#addrL').hidden=e.target.value!=='ship'});f.addEventListener('submit',e=>{e.preventDefault();checkout()})}
+ const f=$('#coForm');const dep=()=>{if(!$('#depV'))return;const sh=document.querySelector('[name=ship]:checked')?.value==='ship';$('#depL').textContent=sh?'Tiền cọc (cọc ship)':'Tiền cọc (cọc GDTT)';$('#depV').textContent=vnd(depTotal(sh))};dep();if(f){f.addEventListener('change',e=>{if(e.target.name==='ship'){$('#addrL').hidden=e.target.value!=='ship';dep()}});f.addEventListener('submit',e=>{e.preventDefault();checkout()})}
 }
 function checkout(){
  const c={name:$('#cName').value.trim(),phone:$('#cPhone').value.trim(),ship:document.querySelector('[name=ship]:checked').value,addr:$('#cAddr').value.trim(),note:$('#cNote').value.trim()};
  store.cust=c;save();
  if(c.ship==='ship'&&!c.addr){toast('Nhập địa chỉ giao hàng');$('#cAddr').focus();return}
  const total=store.cart.reduce((s,i)=>s+lineTotal(i),0);
- const msg=['Chào Wavestory, mình muốn đặt đơn:',...store.cart.map(i=>`• ${itemName(i)}${i.type==='rent'?` — thuê ${dm(i.from)} → ${dm(i.to)} (${Math.max(1,days(i.from,i.to))} ngày)`:` × ${i.qty}`}: ${vnd(lineTotal(i))}`),`Tạm tính: ${vnd(total)}`,`Tên: ${c.name}`,`SĐT: ${c.phone}`,c.ship==='ship'?`Giao tới: ${c.addr}`:'Nhận tại shop',c.note?`Ghi chú: ${c.note}`:''].filter(Boolean).join('\n');
+ const msg=['Chào Wave Story, mình muốn thuê máy:',...store.cart.map(i=>`• ${itemName(i)}${i.type==='rent'?` — thuê ${dm(i.from)} → ${dm(i.to)} (${Math.max(1,days(i.from,i.to))} ngày)`:` × ${i.qty}`}: ${vnd(lineTotal(i))}`),`Tạm tính: ${vnd(total)}`,store.cart.some(i=>i.type==='rent')?`Tiền cọc (${c.ship==='ship'?'cọc ship':'cọc GDTT'}): ${vnd(depTotal(c.ship==='ship'))}`:'',`Tên: ${c.name}`,`SĐT: ${c.phone}`,c.ship==='ship'?`Giao tới: ${c.addr}`:'Nhận tại shop',c.note?`Ghi chú: ${c.note}`:''].filter(Boolean).join('\n');
  $('#cartBox').innerHTML=`<h3>Gửi đơn cho shop</h3><p style="margin:0">Bấm <b>Sao chép đơn</b>, rồi mở Instagram <b>@${esc(IG)}</b> và dán vào tin nhắn. Shop sẽ trả lời để xác nhận.</p><pre class="msg" id="msg"></pre>
  <div class="cta" style="justify-content:flex-start"><button class="btn y" id="copyMsg">Sao chép đơn</button><a class="btn b" href="https://ig.me/m/${encodeURIComponent(IG)}" target="_blank" rel="noopener">Mở Instagram</a></div>
  <button class="btn sm" id="doneOrder">Đã gửi xong, làm trống giỏ</button>`;
@@ -455,7 +465,7 @@ function renderCal(){
  $('#calBox').innerHTML=`<h3>Lịch thuê máy</h3><div class="fr" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="calP" aria-label="Tháng trước">‹</button><b style="font-size:18px;min-width:130px;text-align:center">Tháng ${m+1}/${y}</b><button class="btn sm" id="calN" aria-label="Tháng sau">›</button>
  <span class="legend"><span style="--k:#ff7b70">Đã có lịch</span><span style="--k:repeating-linear-gradient(45deg,#9fb6d9 0 3px,transparent 3px 6px)">Shop nghỉ</span><span style="--k:transparent;">Ô trống: còn máy</span></span></div>
  <div class="calwrap"><table class="cal"><thead><tr><th class="nm">Máy</th>${ds.map(d=>{const x=pd(d);return`<th>${wd[x.getDay()]}<br>${x.getDate()}</th>`}).join('')}</tr></thead><tbody>
- ${CAMS.map(c=>`<tr><th class="nm">${esc(c.name)}</th>${ds.map(d=>{const b=bookings.some(b=>b.cam===c.id&&d>=b.from&&d<=b.to),cl=d>=CLOSED.from&&d<=CLOSED.to;return`<td class="${b?'b':cl?'c':''} ${d===t?'t':''}" title="${b?'Đã có lịch':cl?'Shop nghỉ':'Còn trống'}" ${!b&&!cl&&d>=t?`data-pick="${c.id}" data-day="${d}" style="cursor:pointer"`:''}></td>`}).join('')}</tr>`).join('')}
+ ${CAMS.map(c=>`<tr><th class="nm">${esc(c.name)}</th>${ds.map(d=>{const b=bookings.some(b=>b.cam===c.id&&d>=b.from&&d<=b.to),cl=!!CLOSED&&d>=CLOSED.from&&d<=CLOSED.to;return`<td class="${b?'b':cl?'c':''} ${d===t?'t':''}" title="${b?'Đã có lịch':cl?'Shop nghỉ':'Còn trống'}" ${!b&&!cl&&d>=t?`data-pick="${c.id}" data-day="${d}" style="cursor:pointer"`:''}></td>`}).join('')}</tr>`).join('')}
  </tbody></table></div><p class="note" style="margin:0">${known?'Bấm vào một ô trống để chọn máy và ngày nhận.':'Lịch đặt máy hiện chỉ hiển thị khi bạn đăng nhập Claude. Bạn vẫn chọn ngày và gửi đơn được, shop sẽ xác nhận lịch qua Instagram.'}</p>`;
 }
 
@@ -556,7 +566,7 @@ document.addEventListener('click',e=>{
  switch(b.id){
   case'findBtn':$('#finder').classList.toggle('on');if($('#finder').classList.contains('on')){const t=today();$('#fFrom').min=$('#fTo').min=t;if(!$('#fFrom').value){$('#fFrom').value=add(t,1);$('#fTo').value=add(t,2)}$('#fFrom').focus()}break;
   case'fClear':finder=null;renderCams();break;
-  case'calBtn':openCal();break;
+  case'calBtn':case'calBtn2':openCal();break;
   case'calP':calM.setMonth(calM.getMonth()-1);renderCal();break;
   case'calN':calM.setMonth(calM.getMonth()+1);renderCal();break;
   case'rAdd':{const r=calcRent();if(!r)return;store.cart.push({type:'rent',id:rentCam.id,from:r.f,to:r.t});save();paintCart();renderCams();$('#rent').close();toast('Đã thêm '+rentCam.name+' vào giỏ');break}
