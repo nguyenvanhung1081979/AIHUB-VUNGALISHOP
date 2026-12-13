@@ -267,6 +267,8 @@ footer .wrap{padding-block:24px 90px;display:flex;flex-wrap:wrap;gap:20px;justif
 // ===== shop settings (sample) =====
 const IG='wavestory.film';
 // Supabase (used when the page runs outside Claude, e.g. on Vercel)
+// Google Sheet lịch thuê (Apps Script web app, chỉ trả máy + ngày giờ, không có thông tin khách)
+const SHEET_API='';
 const SB={url:'https://qcjlendwozushrfuerpq.supabase.co',key:'sb_publishable_qSDqPGozVBY5HXoawN3uvg_PCzb7dmU'};
 const CLOSED=null; // ví dụ: {from:'2027-02-04',to:'2027-02-12',text:'Shop nghỉ Tết…'}
 const CAMS=[
@@ -369,7 +371,7 @@ function camStatus(c){
  if(!known)return{k:'soon',t:'Nhắn shop để kiểm tra lịch trống'};
  const t=today(),bs=bookings.filter(b=>b.cam===c.id&&b.to>=t).sort((a,b)=>a.from<b.from?-1:1);
  const now=bs.find(b=>b.from<=t);
- if(now){let free=add(now.to,1);for(const b of bs)if(b!==now&&b.from<=free&&b.to>=free)free=add(b.to,1);return{k:'busy',t:'Đang có khách thuê · trống từ '+dm(free)}}
+ if(now){let end=now;for(const b of bs)if(b.from<=add(end.to,1)&&b.to>end.to)end=b;return{k:'busy',t:'Đang có khách thuê · trống từ '+(end.toTime?end.toTime+' '+dm(end.to):dm(add(end.to,1)))}}
  if(bs[0]&&days(t,bs[0].from)<=7)return{k:'soon',t:'Còn trống · có lịch từ '+dm(bs[0].from)};
  return{k:'ok',t:'Còn trống, nhận được ngay'};
 }
@@ -540,7 +542,7 @@ function renderAdmin(){
   <label class="f">Ghi chú<input class="in" id="bNote" maxlength="80" placeholder="Tên khách / IG"></label>
   <button class="btn sm b" type="submit">Thêm lịch</button>
  </form>
- ${up.length?`<ul>${up.map(b=>{const c=CAMS.find(c=>c.id===b.cam);return`<li><b>${esc(c?c.name:b.cam)}</b><span>${dm(b.from)} → ${dm(b.to)}</span><small style="color:var(--soft)">${esc(b.note||'')}</small><button class="del" data-bdel="${esc(b.id)}">Xoá</button></li>`}).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa có lịch thuê sắp tới. Thêm lịch khi đã xác nhận với khách để máy hiện "Đang có khách thuê".</p>'}${A.mode==='sb'?`<form id="pwForm" class="row2" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end;border-top:1px solid var(--line);padding-top:12px"><label class="f">Mật khẩu mới<input class="in" type="password" id="pwNew" minlength="8" required autocomplete="new-password"></label><button class="btn sm" type="submit">Đổi mật khẩu</button><button class="btn sm" type="button" id="sbOut">Thoát quản lý</button></form>`:''}</div>`;
+ ${up.length?`<ul>${up.map(b=>{const c=CAMS.find(c=>c.id===b.cam);return`<li><b>${esc(c?c.name:b.cam)}</b><span>${dm(b.from)} → ${dm(b.to)}</span><small style="color:var(--soft)">${esc(b.note||'')}</small>${b.sheet?'<small class="chipf">từ Google Sheet</small>':`<button class="del" data-bdel="${esc(b.id)}">Xoá</button>`}</li>`}).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa có lịch thuê sắp tới. Thêm lịch khi đã xác nhận với khách để máy hiện "Đang có khách thuê".</p>'}${A.mode==='sb'?`<form id="pwForm" class="row2" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end;border-top:1px solid var(--line);padding-top:12px"><label class="f">Mật khẩu mới<input class="in" type="password" id="pwNew" minlength="8" required autocomplete="new-password"></label><button class="btn sm" type="submit">Đổi mật khẩu</button><button class="btn sm" type="button" id="sbOut">Thoát quản lý</button></form>`:''}</div>`;
  const pf=$('#pwForm');if(pf)pf.addEventListener('submit',async e=>{e.preventDefault();try{await rpc('ws_set_password',{p_old:A.pw,p_new:$('#pwNew').value});A.pw=$('#pwNew').value;try{sessionStorage.setItem('ws_pw',A.pw)}catch(x){}toast('Đã đổi mật khẩu');$('#pwNew').value=''}catch(err){toast('Không đổi được mật khẩu (tối thiểu 8 ký tự)')}});
  $('#bForm').addEventListener('submit',async e=>{e.preventDefault();const b={cam:$('#bCam').value,from:$('#bFrom').value,to:$('#bTo').value,note:$('#bNote').value.trim()};
   if(!b.from||!b.to||b.to<b.from){toast('Ngày không hợp lệ');return}
@@ -584,11 +586,17 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if
 
 // ===== Supabase mode (no login for customers) =====
 async function rpc(fn,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)throw new Error(r.status);return r.json()}
+const okD=b=>/^\d{4}-\d\d-\d\d$/.test(b.from)&&/^\d{4}-\d\d-\d\d$/.test(b.to);
+const okT=t=>/^\d\d:\d\d$/.test(t)?t:'';
 async function sbLoad(){
- const r=await fetch(SB.url+'/rest/v1/ws_bookings?select=id,cam,date_from,date_to,note&date_to=gte.'+add(today(),-62)+'&limit=1000',{headers:{apikey:SB.key}});
+ const [r,g]=await Promise.all([
+  fetch(SB.url+'/rest/v1/ws_bookings?select=id,cam,date_from,date_to,note&date_to=gte.'+add(today(),-62)+'&limit=1000',{headers:{apikey:SB.key}}),
+  SHEET_API?fetch(SHEET_API).catch(()=>null):Promise.resolve(null)]);
  if(!r.ok)throw new Error(r.status);
  const rows=await r.json();
- bookings=rows.map(x=>({id:String(x.id),cam:String(x.cam||''),from:String(x.date_from||''),to:String(x.date_to||''),note:String(x.note||'')})).filter(b=>/^\d{4}-\d\d-\d\d$/.test(b.from)&&/^\d{4}-\d\d-\d\d$/.test(b.to));
+ let sheet=[];
+ if(g&&g.ok){try{const j=await g.json();sheet=(Array.isArray(j.bookings)?j.bookings:[]).map((x,i)=>({id:'sheet'+i,sheet:true,cam:String(x.cam||''),from:String(x.from||''),to:String(x.to||''),fromTime:okT(String(x.fromTime||'')),toTime:okT(String(x.toTime||'')),note:'Google Sheet'})).filter(okD)}catch(e){}}
+ bookings=rows.map(x=>({id:String(x.id),cam:String(x.cam||''),from:String(x.date_from||''),to:String(x.date_to||''),note:String(x.note||'')})).filter(okD).concat(sheet);
  known=true;renderCams();renderAdmin();if($('#cal').open)renderCal();
 }
 function openAdminLogin(){
