@@ -355,8 +355,9 @@ $('#heroArt').innerHTML=`<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYM
 </svg>`;
 
 // ===== bookings (shared, managed by shop) =====
-let bookings=[];// {id,cam,from,to,note}
+let bookings=[],known=false;// {id,cam,from,to,note}
 function camStatus(c){
+ if(!known)return{k:'soon',t:'Nhắn shop để kiểm tra lịch trống'};
  const t=today(),bs=bookings.filter(b=>b.cam===c.id&&b.to>=t).sort((a,b)=>a.from<b.from?-1:1);
  const now=bs.find(b=>b.from<=t);
  if(now){let free=add(now.to,1);for(const b of bs)if(b!==now&&b.from<=free&&b.to>=free)free=add(b.to,1);return{k:'busy',t:'Đang có khách thuê · trống từ '+dm(free)}}
@@ -375,7 +376,7 @@ let finder=null;
 function renderCams(){
  let list=CAMS;
  if(finder)list=CAMS.filter(c=>!conflict(c.id,finder.from,finder.to));
- $('#fRes').textContent=finder?`${list.length}/${CAMS.length} máy còn trống từ ${dm(finder.from)} đến ${dm(finder.to)}.`:'';
+ $('#fRes').textContent=finder?(known?`${list.length}/${CAMS.length} máy còn trống từ ${dm(finder.from)} đến ${dm(finder.to)}.`:'Chưa xem được lịch đặt máy khi chưa đăng nhập, shop sẽ xác nhận máy trống qua Instagram.'):'';
  $('#cams').innerHTML=list.length?list.map(c=>{const s=camStatus(c);return`<article class="card"><div class="pic">${camSVG(c,1)}</div><div class="body"><h3>${esc(c.name)}</h3><div class="price">${vnd(c.price)}<small>/ngày</small></div><div class="spec">${esc(c.spec)}</div><div class="pill ${s.k}">${esc(s.t)}</div><button class="btn sm b" data-rent="${c.id}">Chọn ngày thuê</button></div></article>`}).join(''):'<p class="empty">Không còn máy trống trong khoảng ngày này. Thử ngày khác hoặc xem lịch thuê.</p>';
 }
 // rent dialog
@@ -453,7 +454,7 @@ function renderCal(){
  <span class="legend"><span style="--k:#ff7b70">Đã có lịch</span><span style="--k:repeating-linear-gradient(45deg,#9fb6d9 0 3px,transparent 3px 6px)">Shop nghỉ</span><span style="--k:transparent;">Ô trống: còn máy</span></span></div>
  <div class="calwrap"><table class="cal"><thead><tr><th class="nm">Máy</th>${ds.map(d=>{const x=pd(d);return`<th>${wd[x.getDay()]}<br>${x.getDate()}</th>`}).join('')}</tr></thead><tbody>
  ${CAMS.map(c=>`<tr><th class="nm">${esc(c.name)}</th>${ds.map(d=>{const b=bookings.some(b=>b.cam===c.id&&d>=b.from&&d<=b.to),cl=d>=CLOSED.from&&d<=CLOSED.to;return`<td class="${b?'b':cl?'c':''} ${d===t?'t':''}" title="${b?'Đã có lịch':cl?'Shop nghỉ':'Còn trống'}" ${!b&&!cl&&d>=t?`data-pick="${c.id}" data-day="${d}" style="cursor:pointer"`:''}></td>`}).join('')}</tr>`).join('')}
- </tbody></table></div><p class="note" style="margin:0">Bấm vào một ô trống để chọn máy và ngày nhận.${A.mode==='claude'?'':' Lịch đặt chỉ hiển thị khi xem trang trên Claude.'}</p>`;
+ </tbody></table></div><p class="note" style="margin:0">${known?'Bấm vào một ô trống để chọn máy và ngày nhận.':'Lịch đặt máy hiện chỉ hiển thị khi bạn đăng nhập Claude. Bạn vẫn chọn ngày và gửi đơn được, shop sẽ xác nhận lịch qua Instagram.'}</p>`;
 }
 
 // ===== account =====
@@ -470,7 +471,7 @@ function paintAcct(){
 function openLogin(){
  let h;
  if(A.mode==='claude')h=`<h3>Tài khoản của bạn</h3><div class="who">${av(A.id,A.name)}<span>${esc(A.name||'Người xem')}</span></div><p class="note" style="font-size:15px;margin:0">Bạn được đăng nhập tự động bằng tài khoản Claude. Câu chuyện của bạn hiển thị cho mọi người xem trang.</p>${A.canWrite?'':'<p style="margin:0">Bạn đang có quyền <b>Xem</b>. Chủ trang cần cấp quyền <b>Contributor</b> để bạn đăng câu chuyện.</p>'}${A.admin?'<p style="margin:0">Bạn là quản lý shop: phần <b>Quản lý lịch thuê</b> nằm cuối mục Thuê máy.</p>':''}`;
- else if(A.mode==='claude-out')h=`<h3>Đăng nhập</h3><p style="margin:0">Hãy đăng nhập tài khoản Claude rồi mở lại trang.</p>`;
+ else if(A.mode==='claude-out')h=`<h3>Đăng nhập</h3><p style="margin:0">Bạn vẫn xem máy, thêm vào giỏ và gửi đơn qua Instagram mà không cần đăng nhập. Đăng nhập tài khoản Claude để xem lịch thuê và kể câu chuyện film.</p>`;
  else if(A.id)h=`<h3>Tài khoản của bạn</h3><div class="who">${av(A.id,A.name)}<span>${esc(A.name)}</span></div><p class="note" style="font-size:15px;margin:0">Chế độ thử: tài khoản và câu chuyện chỉ lưu trên trình duyệt này.</p><button class="btn sm" id="logout">Đăng xuất</button>`;
  else h=`<h3>Đăng nhập Wavestory</h3><form id="lform" style="display:grid;gap:12px"><label class="f">Tên hiển thị<input class="in" id="lname" maxlength="40" required autocomplete="nickname"></label><button class="btn y" type="submit">Đăng nhập</button></form><p class="note" style="margin:0">Chế độ thử: tài khoản và câu chuyện chỉ lưu trên trình duyệt này.</p>`;
  $('#lbox').innerHTML=h;const d=$('#login');if(!d.open)d.showModal();
@@ -581,7 +582,7 @@ async function boot(){
   paintAcct();renderStories(true);renderAdmin();
   db.collection('bookings').limit(1000).onSnapshot(s=>{
    bookings=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,cam:String(x.cam||''),from:String(x.from||''),to:String(x.to||''),note:String(x.note||'')}}).filter(b=>/^\d{4}-\d\d-\d\d$/.test(b.from)&&/^\d{4}-\d\d-\d\d$/.test(b.to));
-   renderCams();renderAdmin();if($('#cal').open)renderCal();
+   known=true;renderCams();renderAdmin();if($('#cal').open)renderCal();
   },()=>toast('Không tải được lịch thuê'));
   let ok=false;const tm=setTimeout(()=>{if(!ok)toast('Chưa tải được câu chuyện, đang thử lại…')},10000);
   db.collection('stories').orderBy('ts','desc').limit(300).onSnapshot(s=>{
