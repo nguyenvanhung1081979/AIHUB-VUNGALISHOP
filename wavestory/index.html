@@ -309,9 +309,19 @@ const CAMS=[
  {id:'oz105',name:'Olympus OZ 105R',price:55000,ship:1500000,local:750000,spec:'Zoom 38–105mm',img:'oz105.webp'}
 ];
 // Ảnh tham khảo: bỏ file vào img/refs/ (ảnh lớn tên.webp + ảnh nhỏ tên-s.webp) rồi thêm 1 dòng {cam:'mã máy', src:'tên', cap:'chú thích'}
-const REFS=[
+// Khi có SHEET_API, ảnh được đọc thẳng từ thư mục Drive "ẢNH MẪU" (thay cho danh sách này)
+let REFS=[
  {cam:'luna',src:'luna-1'},{cam:'luna',src:'luna-2'},{cam:'luna',src:'luna-3'},{cam:'luna',src:'luna-4'}
 ];
+const refThumb=r=>r.id?`https://lh3.googleusercontent.com/d/${encodeURIComponent(r.id)}=w640`:`img/refs/${encodeURIComponent(r.src)}-s.webp`;
+const refFull=r=>r.id?`https://lh3.googleusercontent.com/d/${encodeURIComponent(r.id)}=w1800`:`img/refs/${encodeURIComponent(r.src)}.webp`;
+async function loadDrivePhotos(){
+ if(!SHEET_API)return;
+ try{const r=await fetch(SHEET_API+(SHEET_API.includes('?')?'&':'?')+'photos=1');if(!r.ok)return;
+  const j=await r.json();const ids=new Set(CAMS.map(c=>c.id));
+  const list=(Array.isArray(j.photos)?j.photos:[]).filter(p=>ids.has(String(p.cam))&&/^[\w-]{10,}$/.test(String(p.id))).map(p=>({cam:String(p.cam),id:String(p.id)}));
+  if(list.length){REFS=list;renderRefs()}}catch(e){}
+}
 const SHOP_ON=false; // bật true khi shop bán túi / film
 const BAGS=[
  {id:'bag-wave',name:'Túi chần bông Sóng',price:220000,spec:'20 × 15 cm · quai đeo chéo',colors:[['Xanh biển','#0b4fc4'],['Trắng kem','#f3efe6'],['Xanh nhạt','#8fd0ff']]},
@@ -433,12 +443,12 @@ function renderRefs(){
  const cams=refCam==='all'?CAMS:CAMS.filter(c=>c.id===refCam);
  refList=REFS.filter(r=>cams.some(c=>c.id===r.cam));
  const empty=cams.filter(c=>!REFS.some(r=>r.cam===c.id));
- $('#refGrid').innerHTML=refList.map((r,i)=>{const c=CAMS.find(x=>x.id===r.cam);return`<button class="rph" data-lb="${i}" aria-label="Xem ảnh ${esc(r.cap||c.name)}"><img src="img/refs/${esc(r.src)}-s.webp" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}" loading="lazy"><span class="tag">${esc(c.name)}</span></button>`}).join('')
+ $('#refGrid').innerHTML=refList.map((r,i)=>{const c=CAMS.find(x=>x.id===r.cam);return`<button class="rph" data-lb="${i}" aria-label="Xem ảnh ${esc(r.cap||c.name)}"><img src="${esc(refThumb(r))}" referrerpolicy="no-referrer" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}" loading="lazy"><span class="tag">${esc(c.name)}</span></button>`}).join('')
   +empty.map(c=>`<div class="rph ph0"><span><b>${esc(c.name)}</b>Ảnh mẫu đang cập nhật</span></div>`).join('');
 }
 let lbI=0;
 function openLb(i){lbI=(i+refList.length)%refList.length;const r=refList[lbI],c=CAMS.find(x=>x.id===r.cam);
- $('#lbBox').innerHTML=`<img src="img/refs/${esc(r.src)}.webp" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}"><div class="lbbar"><button data-lbn="-1" aria-label="Ảnh trước">‹</button><div style="text-align:center"><b>${esc(c.name)}</b>${r.cap?'<br><small>'+esc(r.cap)+'</small>':''}<br><small>${lbI+1}/${refList.length}</small></div><button data-lbn="1" aria-label="Ảnh sau">›</button></div><button class="btn y" data-lbrent="${c.id}">Thuê máy này</button>`;
+ $('#lbBox').innerHTML=`<img src="${esc(refFull(r))}" referrerpolicy="no-referrer" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}"><div class="lbbar"><button data-lbn="-1" aria-label="Ảnh trước">‹</button><div style="text-align:center"><b>${esc(c.name)}</b>${r.cap?'<br><small>'+esc(r.cap)+'</small>':''}<br><small>${lbI+1}/${refList.length}</small></div><button data-lbn="1" aria-label="Ảnh sau">›</button></div><button class="btn y" data-lbrent="${c.id}">Thuê máy này</button>`;
  if(!$('#lb').open)$('#lb').showModal()}
 $('#lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(lbI-1);if(e.key==='ArrowRight')openLb(lbI+1)});
 {let x0=null;$('#lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)openLb(lbI+(d<0?1:-1));x0=null})}
@@ -695,7 +705,7 @@ async function boot(){
   },()=>{ok=true;clearTimeout(tm);toast('Không tải được câu chuyện')});
  }catch(e){clearTimeout(fb);A.mode='claude-out';paintAcct();renderStories(true)}
 }
-renderCams();renderRefs();renderShop();paintCart();boot();
+renderCams();renderRefs();renderShop();paintCart();boot();loadDrivePhotos();
 }
 </script>
 </body>
