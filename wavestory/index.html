@@ -368,7 +368,7 @@ document.querySelectorAll('[data-ig]').forEach(a=>{a.href=IG_PROFILE;a.target='_
 if(!CLOSED)$('#notice').hidden=true;else $('#notice').innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="3" fill="#ff5a4e"/><rect x="3" y="4" width="18" height="6" rx="3" fill="#c63c32"/><circle cx="12" cy="15" r="3" fill="#f6d47e"/></svg><span>'+esc(CLOSED.text)+'</span>';
 
 // ===== drawings =====
-const camPic=c=>c.poster?`<span class="ph pst"><img src="img/${c.poster.replace('.webp','-s.webp')}" srcset="img/${c.poster.replace('.webp','-s.webp')} 540w, img/${c.poster} 1080w" sizes="(max-width:600px) 92vw, 300px" width="1080" height="1350" alt="${esc(c.name)}" loading="lazy"></span>`:`<span class="ph"><img src="img/${c.img}" alt="${esc(c.name)}" loading="lazy"></span>`;
+const camPic=c=>c.poster?`<span class="ph pst"><img src="img/${c.poster.replace('.webp','-s.webp')}" srcset="img/${c.poster.replace('.webp','-s.webp')} 540w, img/${c.poster} 1080w, img/${c.poster.replace('.webp','-2k.webp')} 2160w" sizes="(max-width:600px) 92vw, 300px" width="1080" height="1350" alt="${esc(c.name)}" loading="lazy"></span>`:`<span class="ph"><img src="img/${c.img}" alt="${esc(c.name)}" loading="lazy"></span>`;
 function camSVG(c,bg){
  const id='g'+c.id.replace(/\W/g,'');
  const lens=c.kind==='zoom'?`<circle cx="112" cy="104" r="34" fill="${c.trim}"/><circle cx="112" cy="104" r="26" fill="#111"/>`:`<circle cx="112" cy="104" r="28" fill="${c.trim}"/><circle cx="112" cy="104" r="21" fill="#111"/>`;
