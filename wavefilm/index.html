@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WaveFilm</title>
-<meta name="claude:search" content="WaveFilm là trang xem phim trực tuyến tông xanh biển và trắng, với con sóng và cuộn phim làm hình ảnh chủ đạo. Người xem tìm kiếm phim, lọc theo thể loại, quốc gia, năm và loại phim, mở trang chi tiết để chọn tập, xem trình phát và lưu phim vào danh sách yêu thích. Giống một trang phim lẻ, phim bộ kiểu streaming.">
+<meta name="claude:search" content="WaveFilm là trang xem phim trực tuyến tông xanh biển và trắng, với con sóng và cuộn phim làm hình ảnh chủ đạo. Người xem tìm kiếm phim, lọc theo thể loại, quốc gia, năm và loại phim, mở trang chi tiết để chọn tập, xem trình phát, lưu phim vào tủ phim, đăng nhập để bình luận và chấm sao từng phim. Giống một trang phim lẻ, phim bộ kiểu streaming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
 <style>
@@ -109,6 +109,34 @@ dialog::backdrop{background:#03122ecc}
 .side dt{color:var(--soft)}.side dd{margin:0}
 .servers{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 @media(max-width:700px){.info{grid-template-columns:1fr}}
+/* account + comments */
+.acct{display:flex;align-items:center;gap:8px;background:#fff;color:var(--deep);border:0;border-radius:999px;min-height:44px;padding:0 16px 0 6px;font-weight:600}
+.acct.out{padding:0 18px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--sea);flex:none}
+.cmt{padding:0 22px 26px;border-top:1px solid var(--line)}
+.cmt h4{font-size:22px;margin:20px 0 4px}
+.form{display:grid;gap:10px;background:var(--foam);border-radius:16px;padding:14px;margin:12px 0 18px}
+.form .who{display:flex;align-items:center;gap:10px;font-weight:600}
+textarea,.in{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.stars{display:flex;gap:2px;align-items:center}
+.stars button{background:none;border:0;font-size:26px;line-height:1;width:40px;height:44px;color:var(--line);padding:0}
+.stars button.on{color:#ffb020}
+.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.clist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.clist .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.clist .hd small{color:var(--soft)}
+.clist p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.clist .del{background:none;border:0;color:var(--soft);min-height:32px;padding:0 6px;font-size:14px;margin-left:auto}
+.st{color:#ffb020;letter-spacing:1px}
+.lock{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--foam);border-radius:16px;padding:14px 16px;margin:12px 0 18px}
+#login{width:min(440px,calc(100% - 24px))}
+#login .box{padding:26px 22px 22px;display:grid;gap:14px}
+#login h3{margin:0;font-size:26px;line-height:1.1}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.recent button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;color:var(--ink)}
+.recent p{margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .toast.on{opacity:1}
 @keyframes drift{to{transform:translateX(-50%)}}
@@ -130,6 +158,7 @@ dialog::backdrop{background:#03122ecc}
    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b9d0f5" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
    <input id="q" type="search" placeholder="Tìm phim, diễn viên…" aria-label="Tìm phim">
   </label>
+  <button class="acct out" id="acct">Đăng nhập</button>
  </div>
 </header>
 
@@ -204,6 +233,8 @@ dialog::backdrop{background:#03122ecc}
  <div class="wrap">
   <div class="rh"><h2>Bảng xếp hạng tuần</h2><small>Theo lượt xem</small></div>
   <div class="top" id="top"></div>
+  <div class="rh" style="margin-top:32px"><h2>Bình luận mới</h2><small id="rcount"></small></div>
+  <div class="recent" id="recent"></div>
  </div>
 </section>
 </main>
@@ -221,6 +252,11 @@ dialog::backdrop{background:#03122ecc}
  <button class="x" id="close" aria-label="Đóng">✕</button>
  <div class="player" id="player"></div>
  <div class="info" id="info"></div>
+ <section class="cmt" id="cmt" aria-label="Bình luận"></section>
+</dialog>
+<dialog id="login" aria-label="Tài khoản">
+ <button class="x" id="lclose" aria-label="Đóng" style="background:var(--foam);color:var(--ink)">✕</button>
+ <div class="box" id="lbox"></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -347,6 +383,7 @@ function open(id){
  const f=film.find(x=>x.id===id);if(!f)return;
  cur=f;ep=store.hist[f.id]||1;stop();pct=0;
  $('#player').innerHTML=playerHTML(f,false);$('#info').innerHTML=info(f);
+ rate=0;renderCmt(true);
  const d=$('#dlg');if(!d.open)d.showModal();d.scrollTop=0;
 }
 function stop(){clearInterval(timer);timer=null}
@@ -360,6 +397,8 @@ function toggle(f){const i=store.list.indexOf(f.id);i<0?store.list.push(f.id):st
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.star){rate=+b.dataset.star;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.star<=rate));return}
+ if(b.dataset.del){delCmt(b.dataset.del);return}
  if(b.dataset.id){open(b.dataset.id);return}
  if(b.dataset.tab){st.tab=b.dataset.tab;st.g='';render();$('#rows').scrollIntoView({behavior:'smooth'});return}
  if('g' in b.dataset&&b.classList.contains('chip')&&b.closest('#genres')){st.g=b.dataset.g;render();return}
@@ -371,6 +410,10 @@ document.addEventListener('click',e=>{
   case'msave':b.textContent=toggle(cur)?'✓ Đã lưu':'＋ Lưu phim';render();break;
   case'mshare':navigator.clipboard?.writeText(location.href.split('#')[0]+'#'+cur.id).then(()=>toast('Đã sao chép link'),()=>toast('Không sao chép được'))??toast('Không sao chép được');break;
   case'close':$('#dlg').close();break;
+  case'acct':case'tologin':openLogin();break;
+  case'lclose':$('#login').close();break;
+  case'logout':store.user=null;save();setLocal();$('#login').close();toast('Đã đăng xuất');break;
+  case'send':sendCmt();break;
   case'hplay':open(hero.id);play();break;
   case'hsave':toast(toggle(hero)?'Đã lưu vào tủ phim':'Đã bỏ khỏi tủ phim');render();break;
  }
@@ -381,8 +424,122 @@ $('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('#country').addEventListener('change',e=>{st.c=e.target.value;render()});
 $('#year').addEventListener('change',e=>{st.y=e.target.value;render()});
 $('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
-document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
-render();
+// ===== account & comments =====
+const A={mode:'wait',id:null,name:'',canWrite:false,owner:false,u:null,db:null};
+let cmts=[],rate=0,names={},cmtErr='';
+const ini=n=>(n||'?').trim().split(/\s+/).slice(-2).map(w=>w[0]).join('').toUpperCase()||'?';
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return 190+h%60};
+const av=(id,n)=>`<span class="av" style="background:hsl(${hue(id)} 70% 40%)">${esc(ini(n))}</span>`;
+const ago=t=>{const d=(Date.now()-t)/1000;if(d<60)return'vừa xong';if(d<3600)return Math.floor(d/60)+' phút trước';if(d<86400)return Math.floor(d/3600)+' giờ trước';if(d<2592000)return Math.floor(d/86400)+' ngày trước';return new Date(t).toLocaleDateString('vi-VN')};
+const nameOf=c=>A.mode==='local'?(c.nm||'Khách'):(names[c.uid]||'Người xem');
+function paintAcct(){
+ const b=$('#acct');
+ if(A.mode==='wait'){b.className='acct out';b.textContent='Đang kết nối…';return}
+ if(A.id){b.className='acct';b.innerHTML=av(A.id,A.name)+`<span>${esc(A.name||'Tài khoản')}</span>`}
+ else{b.className='acct out';b.textContent='Đăng nhập'}
+}
+function openLogin(){
+ const box=$('#lbox');let h='';
+ if(A.mode==='claude'){
+  h=`<h3>Tài khoản của bạn</h3><div class="form" style="margin:0"><div class="who">${av(A.id,A.name)}<span>${esc(A.name||'Người xem')}</span></div></div>
+  <p class="note" style="font-size:15px">Bạn đã được đăng nhập tự động bằng tài khoản Claude. Bình luận của bạn hiển thị cho mọi người xem trang.</p>
+  ${A.canWrite?'':'<p style="margin:0">Bạn đang có quyền <b>Xem</b>. Chủ trang cần cấp quyền <b>Contributor</b> để bạn bình luận được.</p>'}`;
+ }else if(A.mode==='claude-out'){
+  h=`<h3>Đăng nhập</h3><p style="margin:0">Hãy đăng nhập tài khoản Claude rồi mở lại trang để bình luận.</p>`;
+ }else if(A.mode==='local'&&A.id){
+  h=`<h3>Tài khoản của bạn</h3><div class="form" style="margin:0"><div class="who">${av(A.id,A.name)}<span>${esc(A.name)}</span></div></div>
+  <p class="note" style="font-size:15px">Chế độ thử: tài khoản và bình luận chỉ lưu trên trình duyệt này.</p><button class="btn" style="background:var(--foam);color:var(--ink)" id="logout">Đăng xuất</button>`;
+ }else{
+  h=`<h3>Đăng nhập WaveFilm</h3>
+  <form id="lform" style="display:grid;gap:12px"><label>Tên hiển thị<input class="in" id="lname" maxlength="40" required autocomplete="nickname"></label>
+  <button class="btn a" type="submit">Đăng nhập</button></form>
+  <p class="note">Chế độ thử: tài khoản và bình luận chỉ lưu trên trình duyệt này.</p>`;
+ }
+ box.innerHTML=h;const d=$('#login');if(!d.open)d.showModal();
+ const f=$('#lform');if(f)f.addEventListener('submit',e=>{e.preventDefault();const n=$('#lname').value.trim();if(!n)return;store.user={name:n,id:'local-'+Date.now().toString(36)};save();setLocal();d.close();toast('Xin chào, '+n)});
+}
+function setLocal(){
+ A.mode='local';A.id=store.user?.id||null;A.name=store.user?.name||'';A.canWrite=!!A.id;A.owner=false;
+ cmts=(store.comments||[]).slice().sort((a,b)=>b.ts-a.ts);paintAcct();afterCmts();
+}
+function afterCmts(){if($('#dlg').open&&cur)renderCmt();renderRecent()}
+async function resolveNames(){
+ if(A.mode!=='claude'||!A.u)return;
+ const ids=[...new Set(cmts.map(c=>c.uid))].filter(Boolean);if(!ids.length)return;
+ try{const ps=await A.u.profiles(ids);let ch=false;for(const id of ids){const n=ps?.[id]?.name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch)afterCmts()}catch(e){}
+}
+function renderCmt(fresh){
+ const f=cur,el=$('#cmt');if(!f)return;
+ const list=cmts.filter(c=>c.film===f.id);
+ const rated=list.filter(c=>c.stars>0),avg=rated.length?(rated.reduce((s,c)=>s+c.stars,0)/rated.length).toFixed(1):null;
+ const head=`<div class="fr"><h4>Bình luận (${list.length})</h4>${avg?`<span><span class="st">★</span> ${avg}/5 từ ${rated.length} đánh giá</span>`:''}</div>`;
+ let form;
+ if(A.mode==='wait')form=`<div class="lock">Đang kết nối tài khoản…</div>`;
+ else if(A.id&&A.canWrite)form=`<div class="form"><div class="fr"><div class="who">${av(A.id,A.name)}<span>${esc(A.name||'Bạn')}</span></div><div class="stars" role="group" aria-label="Chấm điểm">${[1,2,3,4,5].map(i=>`<button data-star="${i}" aria-label="${i} sao" class="${i<=rate?'on':''}">★</button>`).join('')}</div></div>
+  <textarea id="ctext" maxlength="500" placeholder="Bạn nghĩ gì về ${esc(f.t)}?" aria-label="Nội dung bình luận"></textarea>
+  <div class="fr"><small class="note" id="cerr">${esc(cmtErr)}</small><button class="btn a" id="send">Gửi bình luận</button></div></div>`;
+ else if(A.id)form=`<div class="lock">Bạn đang có quyền xem. Chủ trang cần cấp quyền Contributor để bạn bình luận.</div>`;
+ else form=`<div class="lock"><span>Đăng nhập để bình luận và chấm điểm phim.</span><button class="btn a" id="tologin">Đăng nhập</button></div>`;
+ const items=list.map(c=>`<li>${av(c.uid,nameOf(c))}<div><div class="hd"><b>${esc(nameOf(c))}</b>${c.stars?`<span class="st">${'★'.repeat(c.stars)}</span>`:''}<small>${ago(c.ts)}${c.ep?' · tập '+(+c.ep):''}</small>${(c.uid===A.id||A.owner)?`<button class="del" data-del="${esc(c.id)}">Xoá</button>`:''}</div><p>${esc(c.text)}</p></div></li>`).join('');
+ // keep a draft being typed
+ const ta=$('#ctext'),draft=!fresh&&ta?ta.value:'',focus=!fresh&&document.activeElement===ta;
+ el.innerHTML=head+form+(list.length?`<ul class="clist">${items}</ul>`:`<p class="empty" style="padding:8px 0">Chưa có bình luận nào. Hãy là người đầu tiên!</p>`);
+ const t2=$('#ctext');if(t2&&draft){t2.value=draft}if(t2&&focus)t2.focus();
+}
+function renderRecent(){
+ const r=cmts.slice(0,6);$('#rcount').textContent=cmts.length?cmts.length+' bình luận':'';
+ $('#recent').innerHTML=r.length?r.map(c=>{const f=film.find(x=>x.id===c.film);return f?`<button data-id="${f.id}">${av(c.uid,nameOf(c))}<span><b>${esc(nameOf(c))}</b> <small style="color:var(--soft)">về ${esc(f.t)} · ${ago(c.ts)}</small><p>${c.stars?`<span class="st">${'★'.repeat(c.stars)}</span> `:''}${esc(c.text)}</p></span></button>`:''}).join(''):`<p class="note">${A.mode==='wait'?'Đang tải bình luận…':'Chưa có bình luận nào. Mở một phim để viết bình luận đầu tiên.'}</p>`;
+}
+let sending=false;
+async function sendCmt(){
+ const ta=$('#ctext');const text=(ta?.value||'').trim();
+ if(!text){toast('Hãy viết vài dòng trước khi gửi');ta?.focus();return}
+ if(sending)return;sending=true;cmtErr='';
+ const c={film:cur.id,uid:A.id,text:text.slice(0,500),stars:rate,ep:cur.k==='bo'?ep:0,ts:Date.now()};
+ try{
+  if(A.mode==='claude'){await A.db.collection('comments').add(c)}
+  else{c.id='c'+Date.now().toString(36);c.nm=A.name;store.comments=[c,...(store.comments||[])].slice(0,300);save();cmts=store.comments.slice()}
+  rate=0;renderCmt(true);renderRecent();toast('Đã gửi bình luận');
+ }catch(e){
+  if(e?.code==='invalid_argument'&&A.mode==='claude'){A.canWrite=false;cmtErr=''}
+  else cmtErr=e?.code==='quota_exceeded'?'Kho bình luận đã đầy, chủ trang cần dọn bớt.':'Chưa gửi được, thử lại sau ít phút.';
+  renderCmt();
+ }finally{sending=false}
+}
+async function delCmt(id){
+ const c=cmts.find(x=>x.id===id);if(!c)return;
+ const li=document.querySelector(`[data-del="${CSS.escape(id)}"]`);
+ if(li&&li.dataset.sure!=='1'){li.dataset.sure='1';li.textContent='Bấm lần nữa để xoá';setTimeout(()=>{if(li.isConnected){li.dataset.sure='';li.textContent='Xoá'}},3000);return}
+ try{
+  if(A.mode==='claude')await A.db.collection('comments').doc(id).delete();
+  else{store.comments=(store.comments||[]).filter(x=>x.id!==id);save();cmts=store.comments.slice();afterCmts()}
+  toast('Đã xoá bình luận');
+ }catch(e){toast('Không xoá được bình luận này')}
+}
+async function boot(){
+ if(!window.claude?.use){setLocal();return}
+ paintAcct();renderRecent();
+ const fallback=setTimeout(()=>{if(A.mode==='wait'){A.mode='claude-out';paintAcct();afterCmts()}},15000);
+ try{
+  const [u,db]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);
+  clearTimeout(fallback);
+  if(!u||!db){A.mode='claude-out';paintAcct();afterCmts();return}
+  A.u=u;A.db=db;A.id=await u.id();
+  if(!A.id){A.mode='claude-out';paintAcct();afterCmts();return}
+  const me=await u.me();A.name=me?.name||'';A.mode='claude';
+  const cw=await u.can('data.write');A.canWrite=cw!==false;A.owner=!!(await u.isOwner());
+  paintAcct();afterCmts();
+  let loaded=false;const tm=setTimeout(()=>{if(!loaded)toast('Chưa tải được bình luận, đang thử lại…')},10000);
+  db.collection('comments').orderBy('ts','desc').limit(500).onSnapshot(s=>{
+   if(!s.metadata.fromCache){loaded=true;clearTimeout(tm)}
+   cmts=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,film:String(x.film||''),uid:String(x.uid||''),text:String(x.text||''),stars:Math.max(0,Math.min(5,+x.stars||0)),ep:+x.ep||0,ts:+x.ts||0}});
+   afterCmts();resolveNames();
+  },e=>{loaded=true;clearTimeout(tm);toast('Không tải được bình luận')});
+ }catch(e){clearTimeout(fallback);A.mode='claude-out';paintAcct();afterCmts()}
+}
+$('#login').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
+render();boot();
 const h=location.hash.slice(1);if(/^f\d+$/.test(h))open(h);
 }
 </script>
