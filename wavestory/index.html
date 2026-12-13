@@ -134,6 +134,17 @@ dialog.lb{width:min(1000px,calc(100% - 16px));background:#03334f;color:#fff;bord
 .lb .lbbar{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .lb .lbbar button{min-width:48px;min-height:48px;border-radius:999px;border:0;background:#fff;color:var(--deep);font-size:22px;font-weight:800}
 .lb .x{background:#fff;color:var(--deep)}
+.lbhd h3{margin:0;color:#fff;font-size:24px;padding-right:52px}.lbhd p{margin:2px 0 0;color:#b5dbe4;font-size:14px}
+.lbst{overflow:hidden;border-radius:10px;background:#000}
+.lbst img{display:block}
+.inR{animation:inR .32s ease}.inL{animation:inL .32s ease}.inF{animation:inF .25s ease}
+@keyframes inR{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
+@keyframes inL{from{transform:translateX(-40%);opacity:0}to{transform:none;opacity:1}}
+@keyframes inF{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.inR,.inL,.inF{animation:none}}
+.clinks{display:flex;gap:14px;flex-wrap:wrap}
+.lk{background:none;border:0;padding:0;min-height:44px;color:var(--sea);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lk:disabled{color:var(--soft);text-decoration:none;cursor:default}
 .chipf{display:inline-block;background:var(--foam);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
 .lock{display:grid;gap:12px;background:var(--card);border:2.5px dashed var(--line);border-radius:20px;padding:18px}
 /* dialogs */
@@ -327,7 +338,7 @@ async function loadDrivePhotos(){
  try{const r=await fetch(SHEET_API+(SHEET_API.includes('?')?'&':'?')+'photos=1');if(!r.ok)return;
   const j=await r.json();const ids=new Set(CAMS.map(c=>c.id));
   const list=(Array.isArray(j.photos)?j.photos:[]).filter(p=>ids.has(String(p.cam))&&/^[\w-]{10,}$/.test(String(p.id))).map(p=>({cam:String(p.cam),id:String(p.id)}));
-  if(list.length){REFS=list;renderRefs()}}catch(e){}
+  if(list.length){REFS=list;renderRefs();renderCams()}}catch(e){}
 }
 const SHOP_ON=false; // bật true khi shop bán túi / film
 const BAGS=[
@@ -441,7 +452,7 @@ function renderCams(){
  let list=CAMS;
  if(finder)list=CAMS.filter(c=>!conflict(c.id,finder.from,finder.to));
  $('#fRes').textContent=finder?(known?`${list.length}/${CAMS.length} máy còn trống từ ${dm(finder.from)} đến ${dm(finder.to)}.`:'Chưa xem được lịch đặt máy khi chưa đăng nhập, shop sẽ xác nhận máy trống qua Instagram.'):'';
- $('#cams').innerHTML=list.length?list.map(c=>{const s=camStatus(c);return`<article class="card"><div class="pic">${camPic(c)}</div><div class="body"><h3>${esc(c.name)}</h3><div class="price">${vnd(c.price)}<small>/ngày</small></div><div class="spec">${esc(c.spec)}</div><div class="spec" style="font-size:14px">Cọc ship ${vnd(c.ship)} · cọc GDTT ${vnd(c.local)}</div><div class="pill ${s.k}">${esc(s.t)}</div><button class="btn sm b" data-rent="${c.id}">Chọn ngày thuê</button><button class="btn sm" data-refgo="${c.id}">Xem ảnh mẫu</button></div></article>`}).join(''):'<p class="empty">Không còn máy trống trong khoảng ngày này. Thử ngày khác hoặc xem lịch thuê.</p>';
+ $('#cams').innerHTML=list.length?list.map(c=>{const s=camStatus(c);return`<article class="card"><div class="pic">${camPic(c)}</div><div class="body"><h3>${esc(c.name)}</h3><div class="price">${vnd(c.price)}<small>/ngày</small></div><div class="spec">${esc(c.spec)}</div><div class="spec" style="font-size:14px">Cọc ship ${vnd(c.ship)} · cọc GDTT ${vnd(c.local)}</div><div class="pill ${s.k}">${esc(s.t)}</div>${(()=>{const n=REFS.filter(r=>r.cam===c.id).length;return`<div class="clinks"><button class="lk" data-calcam="${c.id}">Xem lịch</button><button class="lk" data-camph="${c.id}" ${n?'':'disabled'}>Xem ảnh chụp (${n})</button></div>`})()}<button class="btn sm b" data-rent="${c.id}">Chọn ngày thuê</button></div></article>`}).join(''):'<p class="empty">Không còn máy trống trong khoảng ngày này. Thử ngày khác hoặc xem lịch thuê.</p>';
 }
 // reference photos
 let refCam='all',refList=[];
@@ -454,11 +465,12 @@ function renderRefs(){
   +empty.map(c=>`<div class="rph ph0"><span><b>${esc(c.name)}</b>Ảnh mẫu đang cập nhật</span></div>`).join('');
 }
 let lbI=0;
-function openLb(i){lbI=(i+refList.length)%refList.length;const r=refList[lbI],c=CAMS.find(x=>x.id===r.cam);
- $('#lbBox').innerHTML=`<img src="${esc(refFull(r))}" referrerpolicy="no-referrer" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}"><div class="lbbar"><button data-lbn="-1" aria-label="Ảnh trước">‹</button><div style="text-align:center"><b>${esc(c.name)}</b>${r.cap?'<br><small>'+esc(r.cap)+'</small>':''}<br><small>${lbI+1}/${refList.length}</small></div><button data-lbn="1" aria-label="Ảnh sau">›</button></div><button class="btn y" data-lbrent="${c.id}">Thuê máy này</button>`;
+function openCamPhotos(id){refList=REFS.filter(r=>r.cam===id);if(refList.length)openLb(0)}
+function openLb(i,dir){lbI=(i+refList.length)%refList.length;const r=refList[lbI],c=CAMS.find(x=>x.id===r.cam);
+ $('#lbBox').innerHTML=`<div class="lbhd"><h3>${esc(c.name)}</h3><p>Ảnh khách chụp bằng máy này</p></div><div class="lbst"><img class="${dir>0?'inR':dir<0?'inL':'inF'}" src="${esc(refFull(r))}" referrerpolicy="no-referrer" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}"></div><div class="lbbar"><button data-lbn="-1" aria-label="Ảnh trước">‹</button><div style="text-align:center">${r.cap?'<small>'+esc(r.cap)+'</small><br>':''}<b>${lbI+1}/${refList.length}</b></div><button data-lbn="1" aria-label="Ảnh sau">›</button></div><button class="btn y" data-lbrent="${c.id}">Thuê máy này</button>`;
  if(!$('#lb').open)$('#lb').showModal()}
-$('#lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(lbI-1);if(e.key==='ArrowRight')openLb(lbI+1)});
-{let x0=null;$('#lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)openLb(lbI+(d<0?1:-1));x0=null})}
+$('#lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(lbI-1,-1);if(e.key==='ArrowRight')openLb(lbI+1,1)});
+{let x0=null;$('#lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)openLb(lbI+(d<0?1:-1),d<0?1:-1);x0=null})}
 // rent dialog
 let rentCam=null;
 function openRent(id,from,to){
@@ -626,7 +638,9 @@ document.addEventListener('click',e=>{
  if(D.ref){refCam=D.ref;renderRefs();return}
  if(D.refgo){refCam=D.refgo;renderRefs();$('#anh').scrollIntoView({behavior:'smooth'});return}
  if(D.lb){openLb(+D.lb);return}
- if(D.lbn){openLb(lbI+ +D.lbn);return}
+ if(D.lbn){openLb(lbI+ +D.lbn,+D.lbn);return}
+ if(D.camph){openCamPhotos(D.camph);return}
+ if(D.calcam){openCal();return}
  if(D.lbrent){$('#lb').close();openRent(D.lbrent);return}
  if(D.rent){openRent(D.rent);return}
  if(D.pick){$('#cal').close();openRent(D.pick,D.day,add(D.day,1));return}
