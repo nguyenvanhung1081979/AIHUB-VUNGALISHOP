@@ -308,8 +308,9 @@ const CAMS=[
  {id:'espio90',name:'Pentax Espio 90MC',price:60000,ship:2100000,local:1050000,spec:'Zoom 38–90mm',img:'espio90.webp'},
  {id:'oz105',name:'Olympus OZ 105R',price:55000,ship:1500000,local:750000,spec:'Zoom 38–105mm',img:'oz105.webp'}
 ];
-// Ảnh tham khảo: bỏ file vào img/refs/ rồi thêm 1 dòng {cam:'mã máy', src:'tên file', cap:'chú thích'}
+// Ảnh tham khảo: bỏ file vào img/refs/ (ảnh lớn tên.webp + ảnh nhỏ tên-s.webp) rồi thêm 1 dòng {cam:'mã máy', src:'tên', cap:'chú thích'}
 const REFS=[
+ {cam:'luna',src:'luna-1'},{cam:'luna',src:'luna-2'},{cam:'luna',src:'luna-3'},{cam:'luna',src:'luna-4'}
 ];
 const SHOP_ON=false; // bật true khi shop bán túi / film
 const BAGS=[
@@ -432,12 +433,12 @@ function renderRefs(){
  const cams=refCam==='all'?CAMS:CAMS.filter(c=>c.id===refCam);
  refList=REFS.filter(r=>cams.some(c=>c.id===r.cam));
  const empty=cams.filter(c=>!REFS.some(r=>r.cam===c.id));
- $('#refGrid').innerHTML=refList.map((r,i)=>{const c=CAMS.find(x=>x.id===r.cam);return`<button class="rph" data-lb="${i}" aria-label="Xem ảnh ${esc(r.cap||c.name)}"><img src="img/refs/${esc(r.src)}" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}" loading="lazy"><span class="tag">${esc(c.name)}</span></button>`}).join('')
+ $('#refGrid').innerHTML=refList.map((r,i)=>{const c=CAMS.find(x=>x.id===r.cam);return`<button class="rph" data-lb="${i}" aria-label="Xem ảnh ${esc(r.cap||c.name)}"><img src="img/refs/${esc(r.src)}-s.webp" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}" loading="lazy"><span class="tag">${esc(c.name)}</span></button>`}).join('')
   +empty.map(c=>`<div class="rph ph0"><span><b>${esc(c.name)}</b>Ảnh mẫu đang cập nhật</span></div>`).join('');
 }
 let lbI=0;
 function openLb(i){lbI=(i+refList.length)%refList.length;const r=refList[lbI],c=CAMS.find(x=>x.id===r.cam);
- $('#lbBox').innerHTML=`<img src="img/refs/${esc(r.src)}" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}"><div class="lbbar"><button data-lbn="-1" aria-label="Ảnh trước">‹</button><div style="text-align:center"><b>${esc(c.name)}</b>${r.cap?'<br><small>'+esc(r.cap)+'</small>':''}<br><small>${lbI+1}/${refList.length}</small></div><button data-lbn="1" aria-label="Ảnh sau">›</button></div><button class="btn y" data-lbrent="${c.id}">Thuê máy này</button>`;
+ $('#lbBox').innerHTML=`<img src="img/refs/${esc(r.src)}.webp" alt="${esc(r.cap||'Ảnh chụp bằng '+c.name)}"><div class="lbbar"><button data-lbn="-1" aria-label="Ảnh trước">‹</button><div style="text-align:center"><b>${esc(c.name)}</b>${r.cap?'<br><small>'+esc(r.cap)+'</small>':''}<br><small>${lbI+1}/${refList.length}</small></div><button data-lbn="1" aria-label="Ảnh sau">›</button></div><button class="btn y" data-lbrent="${c.id}">Thuê máy này</button>`;
  if(!$('#lb').open)$('#lb').showModal()}
 $('#lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(lbI-1);if(e.key==='ArrowRight')openLb(lbI+1)});
 {let x0=null;$('#lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)openLb(lbI+(d<0?1:-1));x0=null})}
